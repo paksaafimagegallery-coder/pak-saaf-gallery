@@ -286,7 +286,7 @@ textarea:focus{border-color:var(--green-primary);box-shadow:0 0 0 3px rgba(25,19
     <a href="https://kp.gov.pk/" target="_blank" rel="noopener" title="Government of KP - Official Website" class="brand-logo-link">
       <img src="/images/kp-logo.png" class="logo-img" alt="KP Government">
     </a>
-    <a href="/index.html" title="Pak Saaf Image Gallery - Home" class="brand-text-link">
+    <a href="/index.html" title="Pak Saaf Media Gallery - Home" class="brand-text-link">
       <div class="brand-text">
         <span class="brand-title">Pak Saaf</span>
         <span class="brand-sub">Dashboard</span>
@@ -626,6 +626,11 @@ textarea:focus{border-color:var(--green-primary);box-shadow:0 0 0 3px rgba(25,19
             <span class="count-pill" id="videoCountPill">0 / 4 videos used today</span>
           </div>
           <p style="font-size:12px;color:var(--text-mute);">Village Council: <strong id="videoVcName"></strong> · Max 2 minutes · Max 20MB per video</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0 14px;">
+            <input type="file" id="videoBulkFile" accept="video/*" multiple style="display:none" onchange="handleBulkVideos(this)">
+            <button class="btn btn-gold" style="width:auto;padding:9px 16px;font-size:13px;" onclick="document.getElementById('videoBulkFile').click()">📤 Choose Videos (up to 4 at once)</button>
+            <span style="font-size:12px;color:var(--text-mute);">Selected videos fill the empty slots automatically, then upload one by one</span>
+          </div>
           <div class="vslot-grid" id="videoSlotGrid"></div>
         </div>
       </div>
@@ -1267,7 +1272,7 @@ async function loadVideoPanel() {
       html += `
         <div class="vslot occupied">
           <div class="vslot-title">Slot ${slot}</div>
-          <img class="vslot-thumb" src="${v.thumbUrl || ''}" alt="Video thumbnail" onclick="playVideo('${v.url}')">
+          <img class="vslot-thumb" src="${v.thumbUrl || ''}" alt="Video thumbnail" onclick="playVideo('${v.url}')" onerror="this.outerHTML='<div class=&quot;vslot-thumb&quot; style=&quot;display:flex;align-items:center;justify-content:center;font-size:30px;background:#0a2a1e&quot;>🎬</div>'">
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <span class="vbadge">⏱ ${fmtDuration(v.durationSec)}</span>
             <span class="vbadge gold">💾 ${Number(v.sizeMB || 0).toFixed(1)} MB</span>
@@ -1299,22 +1304,51 @@ async function deleteVideo(id) {
   loadVideoPanel();
 }
 
-async function handleVideoFile(slot, input) {
+// Bulk choose: pick up to 4 videos at once — they fill the empty slots automatically
+async function handleBulkVideos(input) {
+  const files = Array.from(input.files || []);
+  input.value = '';
+  if (!files.length) return;
+  if (videoUploadBusy) return alert('An upload is already in progress. Please wait for it to finish.');
+  // Which slots are free today? The server is the source of truth.
+  let occupied = [];
+  try {
+    const res = await fetch(`/api/videos/vc/${vcId}`, { headers: newAuthHeaders() });
+    if (res.ok) {
+      const entries = await res.json();
+      const entry = (Array.isArray(entries) ? entries : []).find(e => e.date === getPakistanDateString());
+      occupied = (entry && Array.isArray(entry.videos)) ? entry.videos.map(x => Number(x.slot)) : [];
+    }
+  } catch (e) { return alert('Could not check today\u2019s usage. Please try again.'); }
+  const freeSlots = [1, 2, 3, 4].filter(s => !occupied.includes(s));
+  if (!freeSlots.length) return alert('All 4 slots are used today. Delete a video to free a slot, or come back tomorrow.');
+  const take = files.slice(0, freeSlots.length);
+  if (files.length > freeSlots.length) alert('Only ' + freeSlots.length + ' free slot(s) today \u2014 uploading the first ' + freeSlots.length + ' file(s).');
+  for (let i = 0; i < take.length; i++) {
+    await uploadToSlot(freeSlots[i], take[i]);
+  }
+}
+
+function handleVideoFile(slot, input) {
   const file = input.files && input.files[0];
   if (!file) return;
+  input.value = '';
+  uploadToSlot(slot, file);
+}
+
+async function uploadToSlot(slot, file) {
   videoUploadBusy = true;
   const statusEl = document.getElementById('vslotStatus' + slot);
   const errEl = document.getElementById('vslotErr' + slot);
-  errEl.style.display = 'none';
+  if (errEl) errEl.style.display = 'none';
+  const setStatus = (m) => { if (statusEl) statusEl.innerText = m; };
   const objUrl = URL.createObjectURL(file);
   const vid = document.createElement('video');
   vid.preload = 'auto'; vid.muted = true; vid.src = objUrl;
   const fail = (m) => {
     URL.revokeObjectURL(objUrl);
-    errEl.innerText = '❌ ' + m;
-    errEl.style.display = 'block';
+    if (errEl) { errEl.innerText = '❌ ' + m; errEl.style.display = 'block'; }
     if (statusEl) statusEl.innerText = '';
-    input.value = '';
     videoUploadBusy = false;
   };
   try {
@@ -1325,9 +1359,9 @@ async function handleVideoFile(slot, input) {
       setTimeout(() => reject(new Error('Could not read the video file.')), 8000);
     });
     const duration = vid.duration;
-    if (!isFinite(duration) || duration <= 0) { URL.revokeObjectURL(objUrl); input.value = ''; videoUploadBusy = false; return alert('Could not read video duration. Please try another file.'); }
-    if (duration > NEW_VIDEO_MAX_SEC) { URL.revokeObjectURL(objUrl); input.value = ''; videoUploadBusy = false; return alert('Maximum 2 minutes'); }
-    if (file.size > NEW_VIDEO_MAX_MB * 1048576) { URL.revokeObjectURL(objUrl); input.value = ''; videoUploadBusy = false; return alert('Maximum 20MB after compression'); }
+    if (!isFinite(duration) || duration <= 0) { URL.revokeObjectURL(objUrl); videoUploadBusy = false; return alert('Could not read video duration. Please try another file.'); }
+    if (duration > NEW_VIDEO_MAX_SEC) { URL.revokeObjectURL(objUrl); videoUploadBusy = false; return alert('Maximum 2 minutes'); }
+    if (file.size > NEW_VIDEO_MAX_MB * 1048576) { URL.revokeObjectURL(objUrl); videoUploadBusy = false; return alert('Maximum 20MB after compression'); }
 
     const durationSec = Math.round(duration);
     const sizeMB = +(file.size / 1048576).toFixed(1);
@@ -1335,18 +1369,18 @@ async function handleVideoFile(slot, input) {
     const contentType = file.type || 'video/mp4';
 
     // (1) Presign
-    statusEl.innerText = 'Getting permission...';
+    setStatus('Getting permission...');
     const presignRes = await fetch('/api/video/presign', { method: 'POST', headers: newAuthHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ date, fileName: file.name, contentType, sizeMB, durationSec }) });
     const presign = await presignRes.json().catch(() => ({}));
     if (!presignRes.ok) return fail(presign.msg || 'Server refused the upload.');
 
     // (2) Upload video to R2
-    statusEl.innerText = 'Uploading to R2...';
+    setStatus('Uploading to R2...');
     const upRes = await fetch(presign.uploadUrl, { method: 'PUT', headers: { 'Content-Type': contentType }, body: file });
     if (!upRes.ok) return fail('Video upload to storage failed. Please try again.');
 
     // (3) Capture + upload thumbnail
-    statusEl.innerText = 'Capturing thumbnail...';
+    setStatus('Capturing thumbnail...');
     await new Promise((resolve) => {
       if (vid.readyState >= 2) return resolve();
       vid.addEventListener('canplay', resolve, { once: true });
@@ -1366,19 +1400,19 @@ async function handleVideoFile(slot, input) {
     ctx.drawImage(vid, (480 - vw * scale) / 2, (270 - vh * scale) / 2, vw * scale, vh * scale);
     const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.7));
     if (!blob) return fail('Could not capture a thumbnail.');
-    statusEl.innerText = 'Uploading thumbnail...';
+    setStatus('Uploading thumbnail...');
     const thumbRes = await fetch(presign.thumbUploadUrl, { method: 'PUT', headers: { 'Content-Type': 'image/jpeg' }, body: blob });
     if (!thumbRes.ok) return fail('Thumbnail upload failed. Please try again.');
 
     // (4) Confirm
-    statusEl.innerText = 'Saving...';
+    setStatus('Saving...');
     const confirmRes = await fetch('/api/video/confirm', { method: 'POST', headers: newAuthHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ date, key: presign.key, publicUrl: presign.publicUrl, thumbKey: presign.thumbKey, thumbUrl: presign.thumbUrl, sizeMB, durationSec }) });
     const confirmed = await confirmRes.json().catch(() => ({}));
     if (!confirmRes.ok) return fail(confirmed.msg || 'Could not save the video.');
 
     URL.revokeObjectURL(objUrl);
     videoUploadBusy = false;
-    loadVideoPanel();
+    await loadVideoPanel();
   } catch (e) {
     fail(e.message || 'Upload failed.');
   }
