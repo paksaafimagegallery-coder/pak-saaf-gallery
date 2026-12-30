@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="version" content="2026-10-22-v1">
+<meta name="theme-color" content="#04130d">
+<title>Pak Saaf Image Gallery | LG&amp;RDD, KP</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg-deep:#04130d;
+  --bg-mid:#0a2a1e;
+  --bg-soft:#10392a;
+  --glass:rgba(255,255,255,0.06);
+  --glass-strong:rgba(255,255,255,0.10);
+  --glass-border:rgba(255,255,255,0.12);
+  --green-primary:#19c37d;
+  --green-glow:#2bff9a;
+  --green-deep:#0d7d4f;
+  --gold:#f4b740;
+  --gold-soft:#ffd76b;
+  --red-alert:#ff5a6e;
+  --text-bright:#f3fff8;
+  --text-soft:#a7c4b6;
+  --text-mute:#6f8a7e;
+  --radius:18px;
+  --shadow-soft:0 8px 32px rgba(0,0,0,0.35);
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Inter',sans-serif;
+  background:
+    radial-gradient(ellipse at 20% 0%, rgba(25,195,125,0.18) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 30%, rgba(244,183,64,0.10) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 100%, rgba(25,195,125,0.12) 0%, transparent 60%),
+    linear-gradient(180deg, var(--bg-deep) 0%, var(--bg-mid) 100%);
+  background-attachment:fixed;
+  color:var(--text-bright);
+  min-height:100vh;
+  display:flex;flex-direction:column;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* TOPBAR */
+.topbar{
+  position:sticky;top:0;z-index:100;
+  background:rgba(4,19,13,0.75);
+  backdrop-filter:blur(20px) saturate(180%);
+  -webkit-backdrop-filter:blur(20px) saturate(180%);
+  border-bottom:1px solid var(--glass-border);
+}
+.topbar-inner{
+  max-width:1400px;margin:0 auto;
+  padding:14px 24px;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:16px;flex-wrap:wrap;
+}
+.brand{display:flex;align-items:center;gap:14px}
+.logo-img{
+  height:48px;border-radius:10px;
+  background:rgba(255,255,255,0.95);padding:3px;
+  box-shadow:0 4px 12px rgba(0,0,0,0.3);
+  transition:transform 0.3s;
+}
+.logo-img:hover{transform:translateY(-2px) scale(1.03)}
+.brand-text{display:flex;flex-direction:column;line-height:1.2}
+.brand-title{font-family:'Plus Jakarta Sans';font-weight:800;font-size:17px;letter-spacing:-0.3px}
+.brand-sub{font-size:11px;color:var(--text-soft);text-transform:uppercase;letter-spacing:1.5px}
+.live-pill{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:8px 14px;border-radius:99px;
+  background:rgba(25,195,125,0.12);
+  border:1px solid rgba(25,195,125,0.3);
+  font-size:12px;font-weight:600;color:var(--green-glow);
+}
+.live-dot{
+  width:8px;height:8px;border-radius:50%;
+  background:var(--green-glow);
+  box-shadow:0 0 10px var(--green-glow);
+  animation:pulse 1.8s ease-in-out infinite;
+}
+@keyframes pulse{
+  0%,100%{transform:scale(1);opacity:1}
+  50%{transform:scale(1.3);opacity:0.7}
+}
+.btn{
+  padding:10px 18px;border-radius:12px;
+  font-family:'Plus Jakarta Sans';font-weight:600;font-size:13px;
+  border:none;cursor:pointer;
+  display:inline-flex;align-items:center;gap:8px;
+  transition:all 0.25s ease;
+  text-decoration:none;
+}
+.btn-primary{
+  background:linear-gradient(135deg,var(--gold),var(--gold-soft));
+  color:#04130d;
+  box-shadow:0 6px 20px rgba(244,183,64,0.3);
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(244,183,64,0.5)}
+
+/* HERO */
+.hero{
+  max-width:1400px;margin:0 auto;
+  padding:60px 24px 30px;
+  text-align:center;position:relative;
+}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:10px;
+  padding:8px 18px;border-radius:99px;
+  background:rgba(244,183,64,0.10);
+  border:1px solid rgba(244,183,64,0.25);
+  font-size:12px;font-weight:600;color:var(--gold-soft);
+  text-transform:uppercase;letter-spacing:2px;
+  margin-bottom:24px;
+}
+.hero h1{
+  font-family:'Plus Jakarta Sans';
+  font-size:clamp(36px,5.5vw,68px);
+  font-weight:800;letter-spacing:-1.5px;line-height:1.05;
+  background:linear-gradient(135deg,#ffffff 0%,var(--green-glow) 50%,#ffffff 100%);
+  background-size:200% auto;
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;
+  animation:gradient 6s ease-in-out infinite;
+  margin-bottom:18px;
+}
+@keyframes gradient{
+  0%,100%{background-position:0% center}
+  50%{background-position:100% center}
+}
+.hero p{
+  font-size:clamp(15px,1.6vw,18px);
+  color:var(--text-soft);max-width:680px;margin:0 auto;
+  line-height:1.6;
+}
+.hero-stats{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+  gap:14px;max-width:880px;margin:32px auto 0;
+}
+.stat-card{
+  background:var(--glass);
+  backdrop-filter:blur(20px);
+  border:1px solid var(--glass-border);
+  border-radius:14px;
+  padding:18px;text-align:center;
+  position:relative;overflow:hidden;
+  transition:all 0.3s;
+}
+.stat-card:hover{border-color:rgba(25,195,125,0.4);transform:translateY(-3px)}
+.stat-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--green-glow),transparent);
+}
+.stat-value{
+  font-family:'Plus Jakarta Sans';font-weight:800;
+  font-size:26px;line-height:1;letter-spacing:-1px;
+  background:linear-gradient(135deg,#fff,var(--green-glow));
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+.stat-label{
+  font-size:10px;color:var(--text-mute);
+  text-transform:uppercase;letter-spacing:1.3px;
+  margin-top:6px;font-weight:600;
+}
+
+/* FILTERS BAR */
+.filters-wrap{
+  max-width:1400px;margin:30px auto 24px;
+  padding:0 24px;
+}
+.search-box{
+  position:relative;
+  display:flex;align-items:center;gap:10px;
+  background:var(--glass);
+  backdrop-filter:blur(20px);
+  border:1px solid var(--glass-border);
+  border-radius:14px;
+  padding:14px 18px;
+  transition:all 0.2s;
+}
+.search-box:focus-within{
+  border-color:rgba(25,195,125,0.5);
+  box-shadow:0 0 0 4px rgba(25,195,125,0.10);
+  background:rgba(255,255,255,0.08);
+}
+.search-box svg{flex-shrink:0;color:var(--text-mute)}
+.search-box input{
+  flex:1;border:none;background:transparent;
+  color:var(--text-bright);font-size:15px;font-family:inherit;
+  outline:none;
+}
+.search-box input::placeholder{color:var(--text-mute)}
+
+/* MAIN GRID */
+.section-head{
+  max-width:1400px;margin:36px auto 18px;
+  padding:0 24px;
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:10px;
+}
+.section-title{
+  font-family:'Plus Jakarta Sans';font-weight:700;
+  font-size:24px;letter-spacing:-0.5px;
+  display:flex;align-items:center;gap:12px;
+}
+.section-title::before{
+  content:'';width:4px;height:28px;border-radius:2px;
+  background:linear-gradient(180deg,var(--green-glow),var(--green-deep));
+}
+.section-meta{font-size:13px;color:var(--text-soft)}
+
+.grid-wrap{max-width:1400px;margin:0 auto;padding:0 24px 40px}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:18px;
+}
+@media (max-width:1200px){
+  .grid{grid-template-columns:repeat(3,1fr)}
+}
+@media (max-width:900px){
+  .grid{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:560px){
+  .grid{grid-template-columns:1fr}
+}
+.card{
+  background:var(--glass);
+  backdrop-filter:blur(20px);
+  border:1px solid var(--glass-border);
+  border-radius:var(--radius);
+  overflow:hidden;
+  position:relative;
+  transition:all 0.35s cubic-bezier(0.4,0,0.2,1);
+  cursor:pointer;
+}
+.card:hover{
+  transform:translateY(-6px);
+  border-color:rgba(25,195,125,0.4);
+  box-shadow:0 16px 40px rgba(0,0,0,0.4),0 0 30px rgba(25,195,125,0.2);
+}
+.card-body{padding:16px 18px 18px}
+.card-title{
+  font-family:'Plus Jakarta Sans';font-weight:700;
+  font-size:16px;letter-spacing:-0.3px;margin-bottom:4px;
+}
+.card-sub{
+  font-size:12px;color:var(--text-soft);
+  display:flex;align-items:center;gap:6px;
+}
+.card-sub .dot{width:4px;height:4px;border-radius:50%;background:var(--text-mute)}
+
+/* 2x2 Thumbnail Grid (preserved from original) */
+.card-thumb{
+  aspect-ratio:16/10;
+  background:linear-gradient(135deg,var(--bg-soft),#0a2a1e);
+  position:relative;overflow:hidden;
+  display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:2px;
+}
+.card-thumb img{
+  width:100%;height:100%;object-fit:cover;
+  transition:transform 0.5s ease;
+  opacity:0.85;
+}
+.card:hover .card-thumb img{transform:scale(1.05);opacity:1}
+.card-thumb-empty{
+  grid-column:1/-1;grid-row:1/-1;
+  width:100%;height:100%;
+  display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,#10392a,#0a2a1e);
+  color:var(--green-glow);font-family:'Plus Jakarta Sans';
+  font-size:36px;font-weight:800;opacity:0.6;
+}
+
+/* Badge for VC count */
+.card-badge{
+  position:absolute;top:10px;left:10px;
+  background:rgba(4,19,13,0.85);
+  backdrop-filter:blur(10px);
+  border:1px solid var(--glass-border);
+  padding:5px 10px;border-radius:8px;
+  font-size:11px;font-weight:600;color:var(--gold-soft);
+  letter-spacing:0.5px;
+}
+
+/* MODAL */
+.modal-overlay{
+  position:fixed;inset:0;z-index:200;
+  background:rgba(4,19,13,0.85);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  display:none;align-items:center;justify-content:center;
+  padding:24px;
+  animation:fadeIn 0.25s;
+}
+.modal-overlay.active{display:flex}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{
+  background:linear-gradient(180deg,#0e2e21,#04130d);
+  border:1px solid var(--glass-border);
+  border-radius:20px;
+  width:100%;max-width:1100px;
+  max-height:88vh;
+  display:flex;flex-direction:column;
+  overflow:hidden;
+  box-shadow:0 30px 80px rgba(0,0,0,0.6);
+  animation:slideUp 0.3s cubic-bezier(0.16,1,0.3,1);
+}
+@keyframes slideUp{
+  from{opacity:0;transform:translateY(20px) scale(0.96)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+.modal-header{
+  background:linear-gradient(135deg,var(--green-deep),var(--bg-deep));
+  border-bottom:1px solid var(--glass-border);
+  padding:22px 26px;
+  display:flex;justify-content:space-between;align-items:center;
+  gap:16px;
+}
+.modal-header-title{
+  font-family:'Plus Jakarta Sans';font-weight:700;
+  font-size:20px;letter-spacing:-0.3px;
+}
+.modal-header-meta{
+  font-size:13px;color:var(--text-soft);margin-top:4px;
+}
+.modal-close{
+  background:rgba(255,255,255,0.08);
+  border:1px solid var(--glass-border);
+  color:var(--text-bright);
+  width:36px;height:36px;border-radius:50%;
+  cursor:pointer;font-size:18px;
+  display:flex;align-items:center;justify-content:center;
+  transition:all 0.2s;
+}
+.modal-close:hover{
+  background:var(--red-alert);
+  border-color:var(--red-alert);
+  transform:rotate(90deg);
+}
+.modal-body{padding:26px;overflow-y:auto}
+.modal-body::-webkit-scrollbar{width:8px}
+.modal-body::-webkit-scrollbar-track{background:rgba(0,0,0,0.2)}
+.modal-body::-webkit-scrollbar-thumb{background:var(--green-deep);border-radius:4px}
+
+.btn-back{
+  background:var(--glass);
+  color:var(--green-glow);
+  border:1px solid var(--glass-border);
+  padding:9px 16px;border-radius:10px;
+  cursor:pointer;font-size:13px;font-weight:600;font-family:inherit;
+  margin-bottom:18px;
+  transition:all 0.2s;
+  display:inline-flex;align-items:center;gap:6px;
+}
+.btn-back:hover{
+  background:var(--glass-strong);
+  border-color:rgba(25,195,125,0.3);
+  transform:translateX(-2px);
+}
+
+.modal-input{
+  width:100%;background:rgba(0,0,0,0.25);
+  border:1px solid var(--glass-border);border-radius:10px;
+  padding:11px 14px;color:var(--text-bright);
+  font-size:14px;font-family:inherit;outline:none;
+  margin-bottom:18px;
+  transition:all 0.2s;
+}
+.modal-input::placeholder{color:var(--text-mute)}
+.modal-input:focus{
+  border-color:var(--green-primary);
+  box-shadow:0 0 0 3px rgba(25,195,125,0.10);
+}
+
+/* Before/After tiles */
+.ba-section-title{
+  font-family:'Plus Jakarta Sans';font-weight:700;
+  font-size:14px;color:var(--text-soft);
+  text-transform:uppercase;letter-spacing:1.5px;
+  margin-bottom:12px;
+  display:flex;align-items:center;gap:8px;
+}
+.ba-section-title::before{
+  content:'';width:8px;height:8px;border-radius:50%;
+}
+.ba-section-title.before::before{background:var(--red-alert)}
+.ba-section-title.after::before{background:var(--green-glow)}
+.ba-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:10px;margin-bottom:24px;
+}
+@media (max-width:780px){.ba-grid{grid-template-columns:repeat(2,1fr)}}
+.ba-tile{
+  aspect-ratio:4/3;border-radius:10px;overflow:hidden;
+  cursor:pointer;
+  background:rgba(0,0,0,0.25);
+  border:1px solid var(--glass-border);
+  position:relative;
+  transition:all 0.2s;
+}
+.ba-tile:hover{border-color:var(--green-primary);transform:translateY(-2px)}
+.ba-tile img{width:100%;height:100%;object-fit:cover}
+.ba-tile-empty{
+  display:flex;align-items:center;justify-content:center;
+  color:var(--text-mute);font-size:11px;text-align:center;
+  padding:10px;
+}
+.ba-tile-label{
+  position:absolute;top:6px;left:6px;
+  padding:3px 8px;border-radius:5px;
+  font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;
+}
+.ba-tile-label.before{background:rgba(255,90,110,0.85);color:#fff}
+.ba-tile-label.after{background:rgba(25,195,125,0.85);color:#04130d}
+
+/* LIGHTBOX */
+.lightbox{
+  position:fixed;inset:0;z-index:300;
+  background:rgba(4,19,13,0.97);
+  backdrop-filter:blur(30px);
+  display:none;align-items:center;justify-content:center;
+  flex-direction:column;
+}
+.lightbox.active{display:flex;animation:fadeIn 0.25s}
+.lightbox img{
+  max-width:88%;max-height:80vh;
+  border-radius:8px;
+  box-shadow:0 20px 60px rgba(0,0,0,0.6),0 0 40px rgba(25,195,125,0.2);
+  object-fit:contain;
+}
+.lightbox-close{
+  position:absolute;top:24px;right:24px;
+  background:rgba(255,255,255,0.10);
+  border:1px solid var(--glass-border);
+  color:#fff;width:44px;height:44px;border-radius:50%;
+  cursor:pointer;font-size:22px;
+  display:flex;align-items:center;justify-content:center;
+  transition:all 0.2s;
+}
+.lightbox-close:hover{
+  background:var(--red-alert);
+  border-color:var(--red-alert);
+  transform:rotate(90deg);
+}
+.lightbox-controls{
+  position:absolute;top:50%;transform:translateY(-50%);
+  width:100%;display:flex;justify-content:space-between;
+  padding:0 24px;pointer-events:none;
+}
+.lb-btn{
+  pointer-events:all;
+  background:rgba(255,255,255,0.10);
+  color:#fff;border:none;
+  width:54px;height:54px;border-radius:50%;
+  cursor:pointer;font-size:32px;
+  display:flex;align-items:center;justify-content:center;
+  transition:all 0.2s;
+  backdrop-filter:blur(10px);
+}
+.lb-btn:hover{
+  background:var(--green-primary);
+  color:#04130d;
+  transform:scale(1.1);
+}
+
+/* ===================== SECTION TABS (new — additive) ===================== */
+.tabs-wrap{
+  max-width:1400px;margin:0 auto;
+  padding:20px 24px 0;
+}
+.tab-bar{
+  display:flex;gap:8px;flex-wrap:wrap;
+  background:var(--glass);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  border:1px solid var(--glass-border);
+  border-radius:16px;
+  padding:8px;
+  box-shadow:var(--shadow-soft);
+}
+.tab-btn{
+  flex:1;min-width:130px;
+  padding:12px 20px;border-radius:11px;
+  border:1px solid transparent;background:transparent;
+  color:var(--text-soft);
+  font-family:'Plus Jakarta Sans';font-weight:600;font-size:14px;
+  cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  transition:all 0.25s ease;
+}
+.tab-btn:hover{color:var(--text-bright);background:rgba(255,255,255,0.06)}
+.tab-btn.active{
+  background:linear-gradient(135deg,rgba(13,125,79,0.9),rgba(25,195,125,0.25));
+  color:var(--green-glow);
+  border-color:rgba(25,195,125,0.35);
+  box-shadow:0 4px 16px rgba(25,195,125,0.25);
+}
+/* keep exact flex-column spacing of the original body children inside the wrapper */
+#tabImages{display:flex;flex-direction:column}
+.tab-panel{min-height:50vh}
+
+/* Videos tab (new) */
+.video-group-head{
+  font-family:'Plus Jakarta Sans';font-weight:700;font-size:15px;
+  color:var(--gold-soft);letter-spacing:0.3px;
+  margin:6px 0 12px;
+  display:flex;align-items:center;gap:8px;
+}
+.video-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));
+  gap:16px;margin-bottom:28px;
+}
+.video-card{
+  position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;
+  cursor:pointer;
+  border:1px solid var(--glass-border);
+  background:linear-gradient(135deg,var(--bg-soft),#0a2a1e);
+  transition:all 0.3s cubic-bezier(0.4,0,0.2,1);
+}
+.video-card:hover{
+  transform:translateY(-4px);
+  border-color:rgba(25,195,125,0.45);
+  box-shadow:0 14px 34px rgba(0,0,0,0.4),0 0 24px rgba(25,195,125,0.18);
+}
+.video-thumb{width:100%;height:100%;object-fit:cover;display:block;opacity:0.92}
+.video-play-overlay{
+  position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  pointer-events:none;
+}
+.video-play-icon{
+  width:52px;height:52px;border-radius:50%;
+  background:rgba(4,19,13,0.65);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  border:1px solid rgba(255,255,255,0.3);
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:18px;padding-left:4px;
+  box-shadow:0 6px 18px rgba(0,0,0,0.4);
+  transition:all 0.25s;
+}
+.video-card:hover .video-play-icon{
+  background:var(--green-primary);border-color:var(--green-primary);
+  color:#04130d;transform:scale(1.08);
+}
+.video-duration{
+  position:absolute;bottom:8px;right:8px;
+  background:rgba(4,19,13,0.85);backdrop-filter:blur(8px);
+  border:1px solid var(--glass-border);
+  padding:3px 8px;border-radius:7px;
+  font-size:11px;font-weight:700;color:var(--text-bright);
+}
+.video-date-chip{
+  position:absolute;top:8px;left:8px;
+  background:rgba(4,19,13,0.85);backdrop-filter:blur(8px);
+  border:1px solid var(--glass-border);
+  padding:3px 8px;border-radius:7px;
+  font-size:10px;font-weight:600;color:var(--gold-soft);letter-spacing:0.4px;
+}
+#videoPlayer{
+  width:100%;aspect-ratio:16/9;
+  background:#000;border-radius:12px;
+  outline:none;display:block;
+}
+
+/* Success Stories tab (new) */
+.stories-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));
+  gap:18px;
+}
+.story-card{
+  background:var(--glass);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border:1px solid var(--glass-border);
+  border-radius:var(--radius);
+  padding:20px 22px;
+  transition:all 0.3s cubic-bezier(0.4,0,0.2,1);
+}
+.story-card:hover{
+  transform:translateY(-4px);
+  border-color:rgba(25,195,125,0.4);
+  box-shadow:0 14px 34px rgba(0,0,0,0.35);
+}
+.story-title{
+  font-family:'Plus Jakarta Sans';font-weight:700;
+  font-size:17px;letter-spacing:-0.3px;margin-bottom:8px;
+}
+.story-meta{
+  font-size:12px;color:var(--text-soft);
+  display:flex;flex-wrap:wrap;align-items:center;gap:6px;
+  margin-bottom:12px;
+}
+.story-meta .dot{width:4px;height:4px;border-radius:50%;background:var(--text-mute);flex-shrink:0}
+.story-desc{
+  font-size:14px;line-height:1.65;color:var(--text-soft);
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;
+  overflow:hidden;cursor:pointer;transition:color 0.2s;
+}
+.story-desc:hover{color:var(--text-bright)}
+.story-desc.expanded{display:block;-webkit-line-clamp:unset;overflow:visible}
+.story-photos{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.story-photos img{
+  width:88px;height:66px;object-fit:cover;border-radius:9px;
+  border:1px solid var(--glass-border);cursor:pointer;
+  transition:all 0.2s;
+}
+.story-photos img:hover{transform:scale(1.06);border-color:var(--green-primary)}
+
+/* EMPTY STATE */
+.empty{
+  text-align:center;padding:60px 20px;color:var(--text-mute);
+}
+.empty-icon{font-size:48px;margin-bottom:14px}
+.empty-title{font-size:16px;font-weight:600;color:var(--text-soft);margin-bottom:6px}
+.empty-sub{font-size:13px}
+
+/* FOOTER */
+footer{
+  max-width:1400px;margin:40px auto 0;
+  padding:30px 24px;
+  border-top:1px solid var(--glass-border);
+  text-align:center;
+}
+.footer-text{
+  font-size:13px;color:var(--text-soft);line-height:1.6;
+}
+.footer-text strong{color:var(--gold-soft);font-weight:700}
+.footer-dev{
+  font-size:12px;color:var(--text-mute);
+  margin-top:10px;
+  padding:8px 14px;border-radius:10px;
+  background:rgba(0,0,0,0.2);
+  border:1px solid var(--glass-border);
+  display:inline-block;
+}
+.footer-dev b{color:var(--green-glow);font-weight:700}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:var(--bg-deep)}
+::-webkit-scrollbar-thumb{background:var(--green-deep);border-radius:5px}
+::-webkit-scrollbar-thumb:hover{background:var(--green-primary)}
+
+@media (max-width:780px){
+  .topbar-inner{padding:12px 16px}
+  .brand-text{display:none}
+  .hero{padding:40px 16px 20px}
+  .filters-wrap,.section-head,.grid-wrap,footer{padding-left:16px;padding-right:16px}
+  .modal-header{padding:16px 18px}
+  .modal-body{padding:18px}
+}
+
+@media (max-width:780px){
+  .tabs-wrap{padding:14px 16px 0}
+  .tab-btn{padding:10px 12px;font-size:13px;min-width:0}
+  .stories-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <img src="/images/kp-logo.png" class="logo-img" alt="KP Government">
+      <img src="/images/dglg-logo.png" class="logo-img" alt="DGLG">
+      <div class="brand-text">
+        <span class="brand-title">Pak Saaf Image Gallery</span>
+        <span class="brand-sub">LG&amp;RDD · Khyber Pakhtunkhwa</span>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <span class="live-pill"><span class="live-dot"></span> LIVE</span>
+      <a href="/login.html" class="btn btn-primary">🔐 Officer / Admin Login</a>
+    </div>
+  </div>
+</header>
+
+<!-- ===================== SECTION TABS (new) ===================== -->
+<div class="tabs-wrap">
+  <div class="tab-bar" id="tabBar" role="tablist" aria-label="Gallery sections">
+    <button type="button" class="tab-btn active" id="tabBtnImages" role="tab" aria-selected="true" onclick="switchTab('images')">🖼️ Images</button>
+    <button type="button" class="tab-btn" id="tabBtnVideos" role="tab" aria-selected="false" onclick="switchTab('videos')">🎬 Videos</button>
+    <button type="button" class="tab-btn" id="tabBtnStories" role="tab" aria-selected="false" onclick="switchTab('stories')">⭐ Success Stories</button>
+  </div>
+</div>
+
+<div id="tabImages">
+
+<section class="hero">
+  <span class="hero-eyebrow">🌿 Swachh Abhiyan · KP Province</span>
+  <h1>Pak Saaf Image Gallery</h1>
+  <p>Visual documentation of cleanliness &amp; sanitation activities across all 38 districts and 3,633 Village Councils of Khyber Pakhtunkhwa.</p>
+
+  <div class="hero-stats">
+    <div class="stat-card">
+      <div class="stat-value">38</div>
+      <div class="stat-label">Districts</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">3,633</div>
+      <div class="stat-label">Village Councils</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">6 Days</div>
+      <div class="stat-label">Rolling Window</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">4 Pairs</div>
+      <div class="stat-label">Per VC / Day</div>
+    </div>
+  </div>
+</section>
+
+<div class="filters-wrap">
+  <div class="search-box">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+    <input type="text" id="searchInput" placeholder="Search district by name…">
+  </div>
+</div>
+
+<div class="section-head">
+  <h2 class="section-title" id="sectionTitle">District Gallery</h2>
+  <div class="section-meta" id="sectionMeta">Loading districts…</div>
+</div>
+
+<div class="grid-wrap">
+  <div class="grid" id="grid"></div>
+</div>
+
+</div><!-- /#tabImages -->
+
+<!-- Videos & Stories now render inside the SAME District -> Tehsil -> VC cards -->
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <div class="modal-header-title" id="modalTitle">Title</div>
+        <div class="modal-header-meta" id="modalMeta"></div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox">
+  <button class="lightbox-close" onclick="closeLightbox()">×</button>
+  <img id="lightboxImg" src="" alt="Image">
+  <div class="lightbox-controls">
+    <button class="lb-btn" onclick="prevImage(event)">‹</button>
+    <button class="lb-btn" onclick="nextImage(event)">›</button>
+  </div>
+</div>
+
+<!-- ===================== VIDEO PLAYER MODAL (new) ===================== -->
+<div class="modal-overlay" id="videoModalOverlay">
+  <div class="modal" style="max-width:900px">
+    <div class="modal-header">
+      <div>
+        <div class="modal-header-title" id="videoModalTitle">Sanitation Video</div>
+        <div class="modal-header-meta" id="videoModalMeta"></div>
+      </div>
+      <button type="button" class="modal-close" onclick="closeVideoModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <video id="videoPlayer" controls autoplay playsinline></video>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-text">
+    <strong>Pak Saaf Image Gallery</strong> · Directorate General, Local Government &amp; Rural Development Department, Khyber Pakhtunkhwa
+  </div>
+  <div class="footer-dev">
+    👨‍💻 Developed &amp; Managed by <b>@Engr. Shaleem Khokhar</b> · 0300-5988832
+  </div>
+</footer>
+
+<script>
+/* =====================================================
+   EXACT SAME LOGIC AS YOUR ORIGINAL — UNCHANGED
+   - /api/hierarchy fetch
+   - /api/district-thumbnails fetch
+   - /api/images fetch
+   - District → Tehsil → VC → Date → Before/After pairs navigation
+   - PKT (UTC+5) date calculation
+   - Lightbox with keyboard nav
+   - Service Worker registration
+   ===================================================== */
+
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+let hierarchy = {};
+let currentDistrict = '', currentTehsil = '', currentVcId = '';
+let lightboxImages = [];
+let lightboxIndex = 0;
+let districtThumbnails = {};
+
+async function init() {
+  try {
+    const res = await fetch('/api/hierarchy');
+    const villages = await res.json();
+    villages.forEach(v => {
+      if (!hierarchy[v.District]) hierarchy[v.District] = {};
+      if (!hierarchy[v.District][v.Tehsil]) hierarchy[v.District][v.Tehsil] = [];
+      hierarchy[v.District][v.Tehsil].push(v);
+    });
+
+    // Fetch the latest thumbnails for all districts
+    const thumbRes = await fetch('/api/district-thumbnails');
+    districtThumbnails = await thumbRes.json();
+
+    renderDistricts();
+    updateSectionMeta();
+  } catch (err) {
+    console.error('Init failed:', err);
+    document.getElementById('grid').innerHTML = `
+      <div class="empty" style="grid-column:1/-1">
+        <div class="empty-icon">⚠️</div>
+        <div class="empty-title">Failed to load data</div>
+        <div class="empty-sub">Please refresh the page or try again later</div>
+      </div>`;
+  }
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/service-worker.js').catch(err => console.log('SW err', err));
+  }
+}
+
+function updateSectionMeta() {
+  const count = Object.keys(hierarchy).length;
+  const label = activeTab === 'videos'
+    ? 'Click any district to watch its latest videos'
+    : activeTab === 'stories'
+      ? 'Click any district to read its success stories'
+      : 'Click any district to view tehsils';
+  document.getElementById('sectionMeta').innerHTML = `Showing <b style="color:var(--green-glow)">${count} districts</b> · ${label}`;
+}
+
+function renderDistricts() {
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  const districts = Object.keys(hierarchy).filter(d => d.toLowerCase().includes(search));
+
+  if (districts.length === 0) {
+    document.getElementById('grid').innerHTML = `
+      <div class="empty" style="grid-column:1/-1">
+        <div class="empty-icon">🔍</div>
+        <div class="empty-title">No districts found</div>
+        <div class="empty-sub">Try a different search term</div>
+      </div>`;
+    return;
+  }
+
+  document.getElementById('grid').innerHTML = districts.map(d => {
+    // The SAME district card — only the thumbnail changes with the active tab
+    let thumbHtml;
+    if (activeTab === 'videos') {
+      const vThumb = videoDistrictThumbs[d];
+      thumbHtml = vThumb
+        ? `<img src="${vThumb}" alt="${escapeHtml(d)}" loading="lazy" style="grid-column:1/-1;grid-row:1/-1;width:100%;height:100%;object-fit:cover"><div class="video-play-overlay"><div class="video-play-icon">▶</div></div>`
+        : `<div class="card-thumb-empty" style="grid-column:1/-1;grid-row:1/-1">🎬</div>`;
+    } else if (activeTab === 'stories') {
+      const list = storiesByDistrict[d] || [];
+      const firstPhoto = list.length && list[0].photos && list[0].photos[0] ? list[0].photos[0].url : '';
+      thumbHtml = firstPhoto
+        ? `<img src="${firstPhoto}" alt="${escapeHtml(d)}" loading="lazy" style="grid-column:1/-1;grid-row:1/-1;width:100%;height:100%;object-fit:cover">`
+        : `<div class="card-thumb-empty" style="grid-column:1/-1;grid-row:1/-1">⭐</div>`;
+    } else {
+      thumbHtml = `<div class="card-thumb-empty">${escapeHtml(d.substring(0,2).toUpperCase())}</div>`;
+      const thumbs = districtThumbnails[d];
+      if (thumbs && thumbs.length > 0) {
+        thumbHtml = thumbs.map(url => `<img src="${url}" alt="${escapeHtml(d)}" loading="lazy">`).join('');
+      }
+    }
+
+    const tehsilCount = Object.keys(hierarchy[d]).length;
+    const vcCount = Object.values(hierarchy[d]).reduce((sum, vcs) => sum + vcs.length, 0);
+    const storyCount = (storiesByDistrict[d] || []).length;
+    const subLabel = activeTab === 'videos'
+      ? 'Latest videos'
+      : activeTab === 'stories'
+        ? (storyCount ? storyCount + ' approved stor' + (storyCount === 1 ? 'y' : 'ies') : 'No stories yet')
+        : 'Latest images';
+
+    return `
+    <div class="card district-card" onclick="openDistrict('${escapeHtml(d)}')">
+      <div class="card-thumb">${thumbHtml}</div>
+      <div class="card-badge">${tehsilCount}T · ${vcCount} VCs</div>
+      <div class="card-body">
+        <div class="card-title">${escapeHtml(d)}</div>
+        <div class="card-sub">
+          <span>View Tehsils</span>
+          <span class="dot"></span>
+          <span>${subLabel}</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openDistrict(d) {
+  currentDistrict = d;
+  navLevel = 'tehsils';
+  document.getElementById('modalTitle').innerText = d;
+  document.getElementById('modalMeta').innerText = `${Object.keys(hierarchy[d]).length} Tehsils · Click any to view Village Councils`;
+  document.getElementById('modalBody').innerHTML = `<div class="grid">` + Object.keys(hierarchy[d]).map(t => {
+    const vcCount = hierarchy[d][t].length;
+    return `
+    <div class="card" onclick="openTehsil('${escapeHtml(t)}')">
+      <div class="card-body">
+        <div class="card-title">${escapeHtml(t)}</div>
+        <div class="card-sub"><span>${vcCount} Village Councils</span></div>
+      </div>
+    </div>`;
+  }).join('') + `</div>`;
+  document.getElementById('modalOverlay').classList.add('active');
+}
+
+function openTehsil(t) {
+  currentTehsil = t;
+  navLevel = 'vcs';
+  document.getElementById('modalTitle').innerText = `${currentDistrict} → ${t}`;
+  document.getElementById('modalMeta').innerText = `${hierarchy[currentDistrict][t].length} Village Councils`;
+  const vcAction = activeTab === 'videos' ? 'Watch Videos' : activeTab === 'stories' ? 'Read Stories' : 'View Dates';
+  document.getElementById('modalBody').innerHTML = `
+    <button class="btn-back" onclick="openDistrict('${escapeHtml(currentDistrict)}')">← Back to Tehsils</button>
+    <input type="text" class="modal-input" id="vcSearch" placeholder="Search Village Council..." onkeyup="filterVCs()">
+    <div class="grid" id="vcGrid">` + hierarchy[currentDistrict][t].map(v => `
+      <div class="card" onclick="openVC('${v._id}','${escapeHtml(v['Village Councils'])}')">
+        <div class="card-body">
+          <div class="card-title">${escapeHtml(v['Village Councils'])}</div>
+          <div class="card-sub"><span>${vcAction}</span></div>
+        </div>
+      </div>`).join('') + `</div>`;
+}
+
+function filterVCs() {
+  const search = document.getElementById('vcSearch').value.toLowerCase();
+  const filtered = hierarchy[currentDistrict][currentTehsil].filter(v => v['Village Councils'].toLowerCase().includes(search));
+  document.getElementById('vcGrid').innerHTML = filtered.map(v => `
+    <div class="card" onclick="openVC('${v._id}','${escapeHtml(v['Village Councils'])}')">
+      <div class="card-body">
+        <div class="card-title">${escapeHtml(v['Village Councils'])}</div>
+        <div class="card-sub"><span>View Dates</span></div>
+      </div>
+    </div>`).join('');
+}
+
+function openVC(vcId, vcName) {
+  currentVcId = vcId;
+  currentVcName = vcName;
+  navLevel = 'detail';
+  // The SAME VC card opens different content depending on the active tab
+  if (activeTab === 'videos') return openVCVideos(vcId, vcName);
+  if (activeTab === 'stories') return openVCStories(vcId, vcName);
+  document.getElementById('modalTitle').innerText = `${currentTehsil} → ${vcName}`;
+  document.getElementById('modalMeta').innerText = 'Select a date to view images';
+
+  // Calculate Pakistan Time (PKT) strictly — SAME AS ORIGINAL
+  function getPakistanDateString(date = new Date()) {
+    const pkTime = new Date(date.getTime() + (5 * 60 * 60 * 1000));
+    const year = pkTime.getUTCFullYear();
+    const month = String(pkTime.getUTCMonth() + 1).padStart(2, '0');
+    const day = String(pkTime.getUTCDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
+
+  const dates = [];
+  let daysAgo = 0;
+  while (dates.length < 6) {
+    const d = new Date();
+    d.setDate(d.getDate() - daysAgo);
+    const pkDate = new Date(d.getTime() + (5 * 60 * 60 * 1000));
+    if (pkDate.getUTCDay() !== 0) { // 0 is Sunday
+      dates.push(getPakistanDateString(d));
+    }
+    daysAgo++;
+  }
+
+  document.getElementById('modalBody').innerHTML = `
+    <button class="btn-back" onclick="openTehsil('${escapeHtml(currentTehsil)}')">← Back to Village Councils</button>
+    <div class="grid">` + dates.map(d => {
+      const dateObj = new Date(d + 'T00:00:00');
+      const isToday = d === getPakistanDateString();
+      const formatted = dateObj.toLocaleDateString('en-US', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' });
+      return `
+      <div class="card" onclick="openDate('${d}')">
+        <div class="card-body">
+          <div class="card-title">${formatted}</div>
+          <div class="card-sub">
+            ${isToday ? '<span style="color:var(--green-glow);font-weight:700">● Today</span><span class="dot"></span>' : ''}
+            <span>View Images</span>
+          </div>
+        </div>
+      </div>`;
+    }).join('') + `</div>`;
+}
+
+async function openDate(date) {
+  document.getElementById('modalMeta').innerText = 'Loading...';
+  document.getElementById('modalBody').innerHTML = `
+    <div class="empty">
+      <div class="empty-icon">⏳</div>
+      <div class="empty-title">Loading images…</div>
+    </div>`;
+
+  const res = await fetch(`/api/images?vcId=${currentVcId}&date=${date}`);
+  const entry = await res.json();
+  const pairs = entry && entry.length > 0 ? entry[0].pairs : [];
+  document.getElementById('modalMeta').innerText = `${pairs.length} pair(s) uploaded`;
+
+  lightboxImages = [];
+  let beforeHtml = '', afterHtml = '';
+
+  for (let i = 1; i <= 4; i++) {
+    const pair = pairs.find(p => p.slot === i);
+    if (pair) {
+      const bIdx = lightboxImages.length;
+      lightboxImages.push(pair.before.url);
+      const aIdx = lightboxImages.length;
+      lightboxImages.push(pair.after.url);
+
+      beforeHtml += `<div class="ba-tile" onclick="openLightbox(${bIdx})">
+        <span class="ba-tile-label before">Pair ${i} · B</span>
+        <img src="${pair.before.url}" alt="Before">
+      </div>`;
+      afterHtml += `<div class="ba-tile" onclick="openLightbox(${aIdx})">
+        <span class="ba-tile-label after">Pair ${i} · A</span>
+        <img src="${pair.after.url}" alt="After">
+      </div>`;
+    } else {
+      beforeHtml += `<div class="ba-tile">
+        <span class="ba-tile-label before">Pair ${i}</span>
+        <div class="ba-tile-empty">Not Uploaded</div>
+      </div>`;
+      afterHtml += `<div class="ba-tile">
+        <span class="ba-tile-label after">Pair ${i}</span>
+        <div class="ba-tile-empty">Not Uploaded</div>
+      </div>`;
+    }
+  }
+
+  const vcTitlePart = document.getElementById('modalTitle').innerText.split('→ ')[1] || '';
+  document.getElementById('modalBody').innerHTML = `
+    <button class="btn-back" onclick="openVC('${currentVcId}', '${escapeHtml(vcTitlePart)}')">← Back to Dates</button>
+    <div class="ba-section-title before">Before Images</div>
+    <div class="ba-grid">${beforeHtml}</div>
+    <div class="ba-section-title after">After Images</div>
+    <div class="ba-grid">${afterHtml}</div>`;
+}
+
+function openLightbox(idx) {
+  lightboxIndex = idx;
+  updateLightbox();
+  document.getElementById('lightbox').classList.add('active');
+}
+function updateLightbox() {
+  if (lightboxImages.length > 0) {
+    document.getElementById('lightboxImg').src = lightboxImages[lightboxIndex];
+  }
+}
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('active');
+}
+function nextImage(e) {
+  e.stopPropagation();
+  if (lightboxImages.length === 0) return;
+  lightboxIndex = (lightboxIndex + 1) % lightboxImages.length;
+  updateLightbox();
+}
+function prevImage(e) {
+  e.stopPropagation();
+  if (lightboxImages.length === 0) return;
+  lightboxIndex = (lightboxIndex - 1 + lightboxImages.length) % lightboxImages.length;
+  updateLightbox();
+}
+
+document.addEventListener('keydown', (e) => {
+  if (!document.getElementById('lightbox').classList.contains('active')) return;
+  if (e.key === 'Escape') closeLightbox();
+  if (e.key === 'ArrowRight') nextImage(e);
+  if (e.key === 'ArrowLeft') prevImage(e);
+});
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('active');
+}
+document.getElementById('searchInput').addEventListener('input', renderDistricts);
+
+/* =====================================================
+   TAB SYSTEM v2 — the SAME District → Tehsil → VC cards,
+   the tab only switches WHAT the cards contain
+   ===================================================== */
+
+let activeTab = 'images';
+let navLevel = 'districts';   // districts | tehsils | vcs | detail
+let currentVcName = '';
+let videoPlaybackList = [];   // flat [{url,date,sizeMB}] list backing the video modal
+let storyPhotosByCard = [];   // per-story photo url arrays, opened via the existing lightbox
+let videoDistrictThumbs = {}; // district -> latest video thumbnail
+let storiesByDistrict = {};   // district -> approved stories
+
+async function switchTab(tab) {
+  activeTab = tab;
+  document.getElementById('tabBtnImages').classList.toggle('active', tab === 'images');
+  document.getElementById('tabBtnVideos').classList.toggle('active', tab === 'videos');
+  document.getElementById('tabBtnStories').classList.toggle('active', tab === 'stories');
+
+  const titles = { images: 'District Gallery', videos: 'Video Gallery', stories: 'Success Stories' };
+  document.getElementById('sectionTitle').innerText = titles[tab];
+
+  if (tab === 'videos') await loadVideoDistrictThumbs();
+  if (tab === 'stories') await loadAllStories();
+
+  renderDistricts();
+  updateSectionMeta();
+
+  // Re-render whatever navigation level is open so cards switch content in place
+  if (document.getElementById('modalOverlay').classList.contains('active')) {
+    if (navLevel === 'tehsils' && currentDistrict) openDistrict(currentDistrict);
+    else if (navLevel === 'vcs' && currentTehsil) openTehsil(currentTehsil);
+    else if (navLevel === 'detail' && currentVcId) openVC(currentVcId, currentVcName);
+  }
+}
+
+async function loadVideoDistrictThumbs() {
+  try {
+    const res = await fetch('/api/video-district-thumbnails');
+    videoDistrictThumbs = await res.json();
+  } catch (e) { videoDistrictThumbs = {}; }
+}
+
+async function loadAllStories() {
+  storiesByDistrict = {};
+  try {
+    const res = await fetch('/api/stories/public');
+    const stories = await res.json();
+    (Array.isArray(stories) ? stories : []).forEach(function(s) {
+      const key = s.district || 'Other';
+      if (!storiesByDistrict[key]) storiesByDistrict[key] = [];
+      storiesByDistrict[key].push(s);
+    });
+  } catch (e) { /* empty */ }
+}
+
+function formatTabDate(value) {
+  try {
+    if (!value) return '';
+    const str = String(value);
+    const d = new Date(str.length <= 10 ? str + 'T00:00:00' : str);
+    if (isNaN(d.getTime())) return str;
+    return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+  } catch (e) { return String(value || ''); }
+}
+
+function formatDuration(sec) {
+  const n = Math.max(0, Math.round(Number(sec) || 0));
+  const m = Math.floor(n / 60);
+  const s = n % 60;
+  return m + ':' + String(s).padStart(2, '0');
+}
+
+function tabEmptyState(icon, title, sub) {
+  return `
+    <div class="empty">
+      <div class="empty-icon">${icon}</div>
+      <div class="empty-title">${title}</div>
+      ${sub ? `<div class="empty-sub">${sub}</div>` : ''}
+    </div>`;
+}
+
+/* ---------- VIDEOS inside the same VC modal ---------- */
+async function openVCVideos(vcId, vcName) {
+  document.getElementById('modalTitle').innerText = `${currentTehsil} → ${vcName}`;
+  document.getElementById('modalMeta').innerText = 'Loading videos…';
+  document.getElementById('modalBody').innerHTML = tabEmptyState('⏳', 'Loading videos…', '');
+  document.getElementById('modalOverlay').classList.add('active');
+  try {
+    const res = await fetch(`/api/videos/vc/${encodeURIComponent(vcId)}`);
+    const entries = await res.json();
+    renderVideosInModal(Array.isArray(entries) ? entries : []);
+  } catch (err) {
+    console.error('Videos load failed:', err);
+    renderVideosInModal([]);
+  }
+}
+
+function renderVideosInModal(entries) {
+  document.getElementById('modalMeta').innerText = 'Last 6 working days';
+  const backBtn = `<button class="btn-back" onclick="openTehsil('${escapeHtml(currentTehsil)}')">← Back to Village Councils</button>`;
+  const total = entries.reduce(function(sum, e) { return sum + ((e.videos || []).length); }, 0);
+  if (total === 0) {
+    videoPlaybackList = [];
+    document.getElementById('modalBody').innerHTML = backBtn + tabEmptyState('🎬', 'No videos uploaded in the last 6 working days', 'Videos uploaded by field officers will appear here');
+    return;
+  }
+  videoPlaybackList = [];
+  let html = backBtn;
+  entries.slice().sort(function(a, b) { return String(b.date || '').localeCompare(String(a.date || '')); }).forEach(function(entry) {
+    const vids = entry.videos || [];
+    if (vids.length === 0) return;
+    const dateLabel = formatTabDate(entry.date);
+    html += `<div class="video-group-head">📅 ${escapeHtml(dateLabel)}</div><div class="video-grid">`;
+    vids.forEach(function(v) {
+      const idx = videoPlaybackList.length;
+      videoPlaybackList.push({ url: v.url, date: entry.date, sizeMB: v.sizeMB });
+      const durationChip = (v.durationSec !== undefined && v.durationSec !== null)
+        ? `<span class="video-duration">${formatDuration(v.durationSec)}</span>` : '';
+      html += `
+        <div class="video-card" onclick="openVideoModal(${idx})">
+          ${v.thumbUrl ? `<img class="video-thumb" src="${v.thumbUrl}" alt="Video thumbnail" loading="lazy">` : ''}
+          <div class="video-play-overlay"><div class="video-play-icon">▶</div></div>
+          <span class="video-date-chip">${escapeHtml(dateLabel)}</span>
+          ${durationChip}
+        </div>`;
+    });
+    html += `</div>`;
+  });
+  document.getElementById('modalBody').innerHTML = html;
+}
+
+function openVideoModal(idx) {
+  const item = videoPlaybackList[idx];
+  if (!item || !item.url) return;
+  const player = document.getElementById('videoPlayer');
+  player.src = item.url;
+  document.getElementById('videoModalTitle').innerText = 'Sanitation Video';
+  const parts = [formatTabDate(item.date)];
+  if (item.sizeMB !== undefined && item.sizeMB !== null && !isNaN(Number(item.sizeMB))) {
+    parts.push(Number(item.sizeMB).toFixed(1) + ' MB');
+  }
+  document.getElementById('videoModalMeta').innerText = parts.filter(Boolean).join(' · ');
+  document.getElementById('videoModalOverlay').classList.add('active');
+  player.play().catch(function() {});
+}
+
+function closeVideoModal() {
+  const player = document.getElementById('videoPlayer');
+  try { player.pause(); } catch (e) {}
+  player.removeAttribute('src');
+  try { player.load(); } catch (e) {}
+  document.getElementById('videoModalOverlay').classList.remove('active');
+}
+
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape' && document.getElementById('videoModalOverlay').classList.contains('active')) {
+    closeVideoModal();
+  }
+});
+
+/* ---------- SUCCESS STORIES inside the same VC modal ---------- */
+async function openVCStories(vcId, vcName) {
+  document.getElementById('modalTitle').innerText = `${currentTehsil} → ${vcName}`;
+  document.getElementById('modalMeta').innerText = 'Loading stories…';
+  document.getElementById('modalBody').innerHTML = tabEmptyState('⏳', 'Loading stories…', '');
+  document.getElementById('modalOverlay').classList.add('active');
+  try {
+    const res = await fetch(`/api/stories/public?vcId=${encodeURIComponent(vcId)}`);
+    const stories = await res.json();
+    renderStoriesInModal(Array.isArray(stories) ? stories : []);
+  } catch (err) {
+    console.error('Stories load failed:', err);
+    renderStoriesInModal([]);
+  }
+}
+
+function renderStoriesInModal(stories) {
+  document.getElementById('modalMeta').innerText = 'Approved success stories';
+  const backBtn = `<button class="btn-back" onclick="openTehsil('${escapeHtml(currentTehsil)}')">← Back to Village Councils</button>`;
+  if (stories.length === 0) {
+    storyPhotosByCard = [];
+    document.getElementById('modalBody').innerHTML = backBtn + tabEmptyState('⭐', 'No success stories yet for this area.', 'Approved stories submitted by field officers will appear here');
+    return;
+  }
+
+  storyPhotosByCard = [];
+  const cards = stories.map(function(s) {
+    const photos = (s.photos || []).map(function(p) { return p && p.url; }).filter(Boolean);
+    const cardIdx = storyPhotosByCard.length;
+    storyPhotosByCard.push(photos);
+
+    const metaBits = [];
+    if (s.district) metaBits.push(escapeHtml(s.district));
+    if (s.tehsil) metaBits.push(escapeHtml(s.tehsil));
+    if (s.submittedAt) metaBits.push('🗓️ ' + escapeHtml(formatTabDate(s.submittedAt)));
+    if (s.officerName) metaBits.push('👤 ' + escapeHtml(s.officerName));
+
+    const photoThumbs = photos.slice(0, 3).map(function(url, j) {
+      return `<img src="${url}" alt="Story photo ${j + 1}" loading="lazy" onclick="openStoryPhoto(${cardIdx}, ${j})">`;
+    }).join('');
+
+    return `
+      <div class="story-card">
+        <div class="story-title">${escapeHtml(s.title || 'Untitled Story')}</div>
+        <div class="story-meta">${metaBits.join('<span class="dot"></span>')}</div>
+        <div class="story-desc" onclick="toggleStoryDesc(this)" title="Click to expand">${escapeHtml(s.description || '')}</div>
+        ${photoThumbs ? `<div class="story-photos">${photoThumbs}</div>` : ''}
+      </div>`;
+  }).join('');
+
+  document.getElementById('modalBody').innerHTML = backBtn + `<div class="stories-grid">${cards}</div>`;
+}
+
+function toggleStoryDesc(el) {
+  el.classList.toggle('expanded');
+}
+
+function openStoryPhoto(cardIdx, photoIdx) {
+  const photos = storyPhotosByCard[cardIdx] || [];
+  if (photos.length === 0) return;
+  lightboxImages = photos; // reuse the existing shared lightbox
+  openLightbox(Math.min(photoIdx, photos.length - 1));
+}
+
+init();
+</script>
+</body>
+</html>
