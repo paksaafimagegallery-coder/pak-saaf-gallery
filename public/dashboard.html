@@ -193,6 +193,7 @@ select option{background:#0a2a1e;color:var(--text-bright)}
 .btn-red{background:linear-gradient(135deg,var(--red-alert),#cc3046);color:#fff;box-shadow:0 4px 14px rgba(255,90,110,0.25)}
 .btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold-soft));color:#04130d;box-shadow:0 4px 14px rgba(244,183,64,0.25)}
 .btn-ghost{background:var(--glass-strong);color:var(--text-bright);border:1px solid var(--glass-border);box-shadow:none}
+.btn:disabled{opacity:0.55;cursor:not-allowed}
 .btn-ghost:hover{background:rgba(255,255,255,0.14)}
 
 .pair-uploader{background:rgba(0,0,0,0.2);border:1px solid var(--glass-border);padding:14px;border-radius:10px;margin-bottom:12px}
@@ -654,16 +655,15 @@ textarea:focus{border-color:var(--green-primary);box-shadow:0 0 0 3px rgba(25,19
       <div style="flex:1;min-width:300px;max-width:560px">
         <div class="card">
           <h2>🌟 Submit Success Story</h2>
-          <p style="margin-bottom:14px">Share a cleanliness achievement from your Village Council. An admin will review it before publishing.</p>
+          <p style="margin-bottom:14px">Share a cleanliness achievement from your Village Council. Attach short videos (up to 3). An admin will review it before publishing.</p>
           <label class="field-label">Title (required)</label>
           <input type="text" id="storyTitle" placeholder="e.g., Clean drinking water restored in our VC" maxlength="120">
           <label class="field-label">Description</label>
           <textarea id="storyDesc" placeholder="Describe the activity, who participated, and the impact it made..." maxlength="2000"></textarea>
-          <label class="field-label">Photos (optional, up to 3)</label>
-          <input type="file" id="storyPhoto1" accept="image/*">
-          <input type="file" id="storyPhoto2" accept="image/*">
-          <input type="file" id="storyPhoto3" accept="image/*">
-          <button class="btn" onclick="submitStory()">🚀 Submit Story for Review</button>
+          <label class="field-label">Story Videos (up to 3 · max 2 minutes each · max 20MB each)</label>
+          <input type="file" id="storyVideos" accept="video/*" multiple onchange="pickStoryVideos(this)">
+          <div id="storyUploadStatus" style="font-size:12px;color:var(--gold-soft);margin:6px 0;min-height:16px;"></div>
+          <button class="btn" id="storySubmitBtn" onclick="submitStory()">🚀 Submit Story for Review</button>
           <p id="storyMsg"></p>
         </div>
       </div>
@@ -1418,26 +1418,98 @@ async function uploadToSlot(slot, file) {
   }
 }
 
-// ---------- OFFICER: SUCCESS STORY ----------
-function compressPhotoToDataURL(file, maxWidth = 1200, quality = 0.7) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = () => reject(new Error('Could not read the selected image.'));
-    reader.onload = () => {
-      const img = new Image();
-      img.onerror = () => reject(new Error('Could not load the selected image.'));
-      img.onload = () => {
-        const scale = Math.min(1, maxWidth / (img.width || maxWidth));
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.max(1, Math.round(img.width * scale));
-        canvas.height = Math.max(1, Math.round(img.height * scale));
-        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL('image/jpeg', quality));
-      };
-      img.src = reader.result;
-    };
-    reader.readAsDataURL(file);
+// ---------- OFFICER: SUCCESS STORY (VIDEOS, stored permanently on R2) ----------
+const STORY_VIDEO_MAX_SEC = 120;
+const STORY_VIDEO_MAX_MB = 20;
+let storyVideosReady = []; // metadata of videos already uploaded to R2, waiting for submit
+
+function setStoryProgress(m) { const el = document.getElementById('storyUploadStatus'); if (el) el.innerText = m; }
+
+async function pickStoryVideos(input) {
+  const files = Array.from(input.files || []);
+  input.value = '';
+  const msgEl = document.getElementById('storyMsg');
+  const btn = document.getElementById('storySubmitBtn');
+  if (!files.length) return;
+  msgEl.innerText = '';
+  if (files.length > 3) {
+    msgEl.style.color = 'var(--gold-soft)';
+    msgEl.innerText = '⚠️ Maximum 3 videos per story — using the first 3.';
+  }
+  storyVideosReady = [];
+  const take = files.slice(0, 3);
+  btn.disabled = true;
+  for (let i = 0; i < take.length; i++) {
+    try {
+      const meta = await uploadStoryVideo(take[i], i + 1, take.length);
+      storyVideosReady.push(meta);
+    } catch (e) {
+      setStoryProgress('');
+      msgEl.style.color = 'var(--red-soft)';
+      msgEl.innerText = '❌ Video ' + (i + 1) + ': ' + e.message;
+      btn.disabled = false;
+      return;
+    }
+  }
+  btn.disabled = false;
+  setStoryProgress('');
+  msgEl.style.color = 'var(--green-glow)';
+  msgEl.innerText = '✅ ' + storyVideosReady.length + ' video(s) uploaded. Now press "Submit Story for Review".';
+}
+
+async function uploadStoryVideo(file, idx, total) {
+  setStoryProgress('Video ' + idx + '/' + total + ': reading…');
+  const objUrl = URL.createObjectURL(file);
+  const vid = document.createElement('video');
+  vid.preload = 'auto'; vid.muted = true; vid.src = objUrl;
+  await new Promise((resolve, reject) => {
+    vid.onloadedmetadata = () => resolve();
+    vid.onerror = () => reject(new Error('Could not read the video file.'));
+    setTimeout(() => reject(new Error('Could not read the video file.')), 8000);
   });
+  const duration = vid.duration;
+  if (!isFinite(duration) || duration <= 0) { URL.revokeObjectURL(objUrl); throw new Error('Could not read video duration.'); }
+  if (duration > STORY_VIDEO_MAX_SEC) { URL.revokeObjectURL(objUrl); throw new Error('too long — maximum 2 minutes.'); }
+  if (file.size > STORY_VIDEO_MAX_MB * 1048576) { URL.revokeObjectURL(objUrl); throw new Error('too large — maximum 20MB.'); }
+  const durationSec = Math.round(duration);
+  const sizeMB = +(file.size / 1048576).toFixed(1);
+  const contentType = file.type || 'video/mp4';
+
+  setStoryProgress('Video ' + idx + '/' + total + ': getting permission…');
+  const presignRes = await fetch('/api/story/presign', { method: 'POST', headers: newAuthHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ fileName: file.name, contentType, sizeMB, durationSec }) });
+  const presign = await presignRes.json().catch(() => ({}));
+  if (!presignRes.ok) { URL.revokeObjectURL(objUrl); throw new Error(presign.msg || 'Server refused the upload.'); }
+
+  setStoryProgress('Video ' + idx + '/' + total + ': uploading…');
+  const upRes = await fetch(presign.uploadUrl, { method: 'PUT', headers: { 'Content-Type': contentType }, body: file });
+  if (!upRes.ok) { URL.revokeObjectURL(objUrl); throw new Error('Upload to storage failed. Please try again.'); }
+
+  // Capture a small thumbnail from the video
+  setStoryProgress('Video ' + idx + '/' + total + ': capturing thumbnail…');
+  await new Promise((resolve) => {
+    if (vid.readyState >= 2) return resolve();
+    vid.addEventListener('canplay', resolve, { once: true });
+    vid.addEventListener('error', resolve, { once: true });
+    setTimeout(resolve, 5000);
+  });
+  await new Promise((resolve) => {
+    vid.addEventListener('seeked', resolve, { once: true });
+    vid.currentTime = Math.min(1, duration / 2);
+    setTimeout(resolve, 5000);
+  });
+  const canvas = document.createElement('canvas');
+  canvas.width = 480; canvas.height = 270;
+  const ctx = canvas.getContext('2d');
+  const vw = vid.videoWidth || 480, vh = vid.videoHeight || 270;
+  const scale = Math.max(480 / vw, 270 / vh);
+  ctx.drawImage(vid, (480 - vw * scale) / 2, (270 - vh * scale) / 2, vw * scale, vh * scale);
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.7));
+  if (blob) {
+    setStoryProgress('Video ' + idx + '/' + total + ': saving thumbnail…');
+    try { await fetch(presign.thumbUploadUrl, { method: 'PUT', headers: { 'Content-Type': 'image/jpeg' }, body: blob }); } catch (e) { /* thumbnail optional */ }
+  }
+  URL.revokeObjectURL(objUrl);
+  return { key: presign.key, publicUrl: presign.publicUrl, thumbKey: presign.thumbKey, thumbUrl: presign.thumbUrl, sizeMB, durationSec };
 }
 
 async function submitStory() {
@@ -1446,24 +1518,18 @@ async function submitStory() {
   const description = document.getElementById('storyDesc').value.trim();
   msgEl.style.color = 'var(--red-soft)';
   if (!title) { msgEl.innerText = '❌ Title is required.'; return; }
-  const photos = [];
-  try {
-    for (const id of ['storyPhoto1', 'storyPhoto2', 'storyPhoto3']) {
-      const f = document.getElementById(id).files[0];
-      if (f) photos.push(await compressPhotoToDataURL(f));
-    }
-  } catch (e) { msgEl.innerText = '❌ ' + e.message; return; }
+  if (!storyVideosReady.length) { msgEl.innerText = '❌ Please choose at least one video for the story (max 3).'; return; }
   msgEl.style.color = 'var(--text-soft)';
   msgEl.innerText = 'Submitting story for review…';
   try {
-    const res = await fetch('/api/stories', { method: 'POST', headers: newAuthHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ title, description, photos }) });
+    const res = await fetch('/api/stories', { method: 'POST', headers: newAuthHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ title, description, videos: storyVideosReady }) });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) { msgEl.style.color = 'var(--red-soft)'; msgEl.innerText = '❌ ' + (data.msg || 'Could not submit the story.'); return; }
     msgEl.style.color = 'var(--green-glow)';
     msgEl.innerText = '✅ ' + (data.msg || 'Story submitted for review!');
     document.getElementById('storyTitle').value = '';
     document.getElementById('storyDesc').value = '';
-    ['storyPhoto1', 'storyPhoto2', 'storyPhoto3'].forEach(id => { document.getElementById(id).value = ''; });
+    storyVideosReady = [];
     loadMyStories();
   } catch (e) {
     msgEl.style.color = 'var(--red-soft)';
@@ -1484,7 +1550,9 @@ async function loadMyStories() {
     }
     listEl.innerHTML = stories.map(s => {
       const when = s.submittedAt ? new Date(s.submittedAt).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : '';
-      return `<div class="story-item"><div style="min-width:0;"><h4>${escapeHtml(s.title)}</h4><div class="meta">Submitted ${when}</div></div>${storyStatusChip(s.status)}</div>`;
+      const vCount = (Array.isArray(s.videos) ? s.videos.length : 0) + (Array.isArray(s.photos) ? s.photos.length : 0);
+      const mediaLabel = vCount ? ` · ${vCount} video${vCount === 1 ? '' : 's'}` : '';
+      return `<div class="story-item"><div style="min-width:0;"><h4>${escapeHtml(s.title)}</h4><div class="meta">Submitted ${when}${mediaLabel}</div></div>${storyStatusChip(s.status)}</div>`;
     }).join('');
   } catch (e) {
     listEl.innerHTML = '<p style="color:var(--red-soft);font-size:13px;">Could not load your stories.</p>';
@@ -1510,7 +1578,8 @@ async function loadPendingStories() {
   if (stories.length === 0) { listEl.innerHTML = '<p style="color:var(--text-soft);font-size:13px;">🎉 No pending stories — all submissions have been reviewed.</p>'; return; }
   listEl.innerHTML = stories.map(s => {
     const when = s.submittedAt ? new Date(s.submittedAt).toLocaleString('en-US', { year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
-    const photos = (Array.isArray(s.photos) ? s.photos : []).map(p => `<img src="${p}" alt="Story photo" onclick="openImgModal(this.src)">`).join('');
+    const photos = (Array.isArray(s.photos) ? s.photos : []).map(p => `<img src="${(p && p.url) || p}" alt="Story photo" onclick="openImgModal(this.src)">`).join('');
+    const storyVideos = (Array.isArray(s.videos) ? s.videos : []).map(v => `<video src="${v.url}"${v.thumbUrl ? ` poster="${v.thumbUrl}"` : ''} controls preload="metadata" playsinline style="width:100%;aspect-ratio:16/9;border-radius:10px;background:#000;"></video>`).join('');
     const officer = escapeHtml(s.officerName || s.username || 'Officer');
     const tehsil = s.tehsil ? ' / ' + escapeHtml(s.tehsil) : '';
     return `
@@ -1524,6 +1593,7 @@ async function loadPendingStories() {
           ${storyStatusChip(s.status)}
         </div>
         <p style="font-size:13px;color:var(--text-soft);line-height:1.6;white-space:pre-wrap;">${escapeHtml(s.description || '')}</p>
+        ${storyVideos ? `<div class="approval-photos" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr));">${storyVideos}</div>` : ''}
         ${photos ? `<div class="approval-photos">${photos}</div>` : ''}
         <div class="a-actions">
           <button class="btn" onclick="reviewStory('${s._id}', 'approve')">✅ Approve</button>

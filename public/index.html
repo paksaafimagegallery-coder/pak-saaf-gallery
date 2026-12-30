@@ -586,6 +586,14 @@ body{
   display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));
   gap:18px;
 }
+.story-videos{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
+  gap:12px;margin:14px 0 4px;
+}
+.story-video{
+  width:100%;aspect-ratio:16/9;border-radius:12px;
+  background:#000;border:1px solid var(--glass-border);outline:none;
+}
 .story-card{
   background:var(--glass);
   backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
@@ -704,6 +712,10 @@ footer{
     <div class="stat-card">
       <div class="stat-value">38</div>
       <div class="stat-label">Districts</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">132</div>
+      <div class="stat-label">Tehsils</div>
     </div>
     <div class="stat-card">
       <div class="stat-value">3,633</div>
@@ -890,9 +902,15 @@ function renderDistricts() {
         : `<div class="card-thumb-empty" style="grid-column:1/-1;grid-row:1/-1">🎬</div>`;
     } else if (activeTab === 'stories') {
       const list = storiesByDistrict[d] || [];
-      const firstPhoto = list.length && list[0].photos && list[0].photos[0] ? list[0].photos[0].url : '';
-      thumbHtml = firstPhoto
-        ? `<img src="${firstPhoto}" alt="${escapeHtml(d)}" loading="lazy" style="grid-column:1/-1;grid-row:1/-1;width:100%;height:100%;object-fit:cover">`
+      let firstStoryThumb = '';
+      for (const st of list) {
+        const sv = (st.videos || []).find(function(v) { return v && v.thumbUrl; });
+        if (sv) { firstStoryThumb = sv.thumbUrl; break; }
+        const sp = (st.photos || []).find(function(p) { return p && p.url; });
+        if (sp) { firstStoryThumb = sp.url; break; }
+      }
+      thumbHtml = firstStoryThumb
+        ? `<div class="card-thumb-empty" style="grid-column:1/-1;grid-row:1/-1">⭐</div><img src="${firstStoryThumb}" alt="${escapeHtml(d)}" loading="lazy" onerror="this.remove()" style="grid-column:1/-1;grid-row:1/-1;width:100%;height:100%;object-fit:cover;position:relative;z-index:1">`
         : `<div class="card-thumb-empty" style="grid-column:1/-1;grid-row:1/-1">⭐</div>`;
     } else {
       thumbHtml = `<div class="card-thumb-empty">${escapeHtml(d.substring(0,2).toUpperCase())}</div>`;
@@ -1305,6 +1323,11 @@ function renderStoriesInModal(stories) {
 
   storyPhotosByCard = [];
   const cards = stories.map(function(s) {
+    const storyVids = (s.videos || []).filter(function(v) { return v && v.url; });
+    const videoPlayers = storyVids.map(function(v) {
+      const poster = v.thumbUrl ? ` poster="${v.thumbUrl}"` : '';
+      return `<video class="story-video" src="${v.url}"${poster} controls preload="metadata" playsinline></video>`;
+    }).join('');
     const photos = (s.photos || []).map(function(p) { return p && p.url; }).filter(Boolean);
     const cardIdx = storyPhotosByCard.length;
     storyPhotosByCard.push(photos);
@@ -1324,6 +1347,7 @@ function renderStoriesInModal(stories) {
         <div class="story-title">${escapeHtml(s.title || 'Untitled Story')}</div>
         <div class="story-meta">${metaBits.join('<span class="dot"></span>')}</div>
         <div class="story-desc" onclick="toggleStoryDesc(this)" title="Click to expand">${escapeHtml(s.description || '')}</div>
+        ${videoPlayers ? `<div class="story-videos">${videoPlayers}</div>` : ''}
         ${photoThumbs ? `<div class="story-photos">${photoThumbs}</div>` : ''}
       </div>`;
   }).join('');

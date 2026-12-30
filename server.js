@@ -100,7 +100,8 @@ const Story = mongoose.model('Story', new mongoose.Schema({
   district: String, tehsil: String, vcName: String,
   title: { type: String, required: true },
   description: String,
-  photos: [{ url: String, publicId: String }],
+  photos: [{ url: String, publicId: String }], // legacy: old photo-based stories
+  videos: [{ key: String, url: String, thumbKey: String, thumbUrl: String, sizeMB: Number, durationSec: Number }],
   status: { type: String, enum: ['pending', 'approved', 'rejected'], default: 'pending' },
   submittedAt: { type: Date, default: Date.now },
   reviewedAt: Date,
@@ -108,6 +109,7 @@ const Story = mongoose.model('Story', new mongoose.Schema({
 }));
 
 const VIDEO_LIMITS = { maxPerDay: 4, maxDurationSec: 120, maxSizeMB: 20 };
+const STORY_VIDEO_LIMITS = { maxCount: 3, maxDurationSec: 120, maxSizeMB: 20 };
 
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -1141,18 +1143,46 @@ app.get('/api/video-district-thumbnails', async (req, res) => {
 // --- SUCCESS STORY ROUTES (Permanent + Admin Approval) ---
 // ============================================================
 
-// Officer submits a story (photos arrive as compressed data URLs, max 3)
+// Step 1 for stories: officer asks permission -> server validates -> returns 2 signed URLs
+// Story videos are PERMANENT (no 6-day cleanup) and have no daily limit, max 3 per story
+app.post('/api/story/presign', auth, async (req, res) => {
+  try {
+    if (req.user.role !== 'officer') return res.status(403).json({ msg: 'Officers only' });
+    const { fileName, contentType, sizeMB, durationSec } = req.body;
+    if (!fileName || !contentType) return res.status(400).json({ msg: 'Missing fields' });
+    if (durationSec > STORY_VIDEO_LIMITS.maxDurationSec) return res.status(400).json({ msg: 'Video is too long. Maximum 120 seconds (2 minutes).' });
+    if (sizeMB > STORY_VIDEO_LIMITS.maxSizeMB) return res.status(400).json({ msg: `Video is too large. Maximum ${STORY_VIDEO_LIMITS.maxSizeMB}MB.` });
+
+    const safeName = String(fileName).replace(/[^a-zA-Z0-9._-]/g, '_');
+    const stamp = Date.now();
+    const folder = `stories/${req.user.vcId || 'unknown'}`;
+    const key = `${folder}/${stamp}-${safeName}`;
+    const thumbKey = `${folder}/${stamp}-thumb.jpg`;
+
+    const [uploadUrl, thumbUploadUrl] = await Promise.all([
+      getSignedUrl(s3, new PutObjectCommand({ Bucket: process.env.R2_BUCKET_NAME, Key: key, ContentType: contentType }), { expiresIn: 300 }),
+      getSignedUrl(s3, new PutObjectCommand({ Bucket: process.env.R2_BUCKET_NAME, Key: thumbKey, ContentType: 'image/jpeg' }), { expiresIn: 300 })
+    ]);
+
+    const base = String(process.env.R2_PUBLIC_URL || '').replace(/\/$/, '');
+    res.json({ uploadUrl, thumbUploadUrl, key, thumbKey, publicUrl: `${base}/${key}`, thumbUrl: `${base}/${thumbKey}` });
+  } catch (e) { res.status(500).json({ msg: e.message }); }
+});
+
+// Officer submits a story (videos are already uploaded to R2 via /api/story/presign, max 3)
 app.post('/api/stories', auth, async (req, res) => {
   try {
-    const { title, description, photos } = req.body;
+    const { title, description, videos } = req.body;
     if (!title || !String(title).trim()) return res.status(400).json({ msg: 'Title is required' });
-    const photoList = Array.isArray(photos) ? photos.slice(0, 3) : [];
-
-    const uploaded = [];
-    for (const dataUrl of photoList) {
-      const result = await cloudinary.uploader.upload(dataUrl, { folder: 'pak-saaf-stories' });
-      uploaded.push({ url: result.secure_url, publicId: result.public_id });
-    }
+    const videoList = Array.isArray(videos) ? videos.slice(0, STORY_VIDEO_LIMITS.maxCount) : [];
+    const cleaned = videoList.map(v => ({
+      key: String((v && v.key) || ''),
+      url: String((v && (v.publicUrl || v.url)) || ''),
+      thumbKey: String((v && v.thumbKey) || ''),
+      thumbUrl: String((v && v.thumbUrl) || ''),
+      sizeMB: Number(v && v.sizeMB) || 0,
+      durationSec: Number(v && v.durationSec) || 0
+    })).filter(v => v.key && v.url);
 
     const user = await User.findById(req.user.id);
     const story = await Story.create({
@@ -1163,7 +1193,7 @@ app.post('/api/stories', auth, async (req, res) => {
       vcName: user ? (user.vcName || '') : '',
       title: String(title).trim(),
       description: description || '',
-      photos: uploaded,
+      videos: cleaned,
       status: 'pending'
     });
     res.json({ msg: 'Story submitted. Waiting for admin approval.', storyId: story._id });
@@ -1204,7 +1234,12 @@ app.post('/api/stories/:id/review', auth, async (req, res) => {
     const story = await Story.findById(req.params.id);
     if (!story) return res.status(404).json({ msg: 'Story not found' });
     if (action === 'reject') {
-      for (const p of story.photos) { try { await cloudinary.uploader.destroy(p.publicId); } catch (e) {} }
+      // Delete story videos from R2 (new stories) and legacy photos from Cloudinary (old stories)
+      for (const v of (story.videos || [])) {
+        try { if (v.key) await s3.send(new DeleteObjectCommand({ Bucket: process.env.R2_BUCKET_NAME, Key: v.key })); } catch (e) {}
+        try { if (v.thumbKey) await s3.send(new DeleteObjectCommand({ Bucket: process.env.R2_BUCKET_NAME, Key: v.thumbKey })); } catch (e) {}
+      }
+      for (const p of (story.photos || [])) { try { await cloudinary.uploader.destroy(p.publicId); } catch (e) {} }
       await Story.findByIdAndDelete(req.params.id);
       return res.json({ msg: 'Story rejected and removed' });
     }
