@@ -22,7 +22,20 @@ app.use(helmet({
   contentSecurityPolicy: false,
 }));
 app.use(express.json({ limit: '15mb' })); // raised for story photos (data URLs)
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(path.join(__dirname, 'public'), {
+  setHeaders: function (res, filePath) {
+    // HTML must always come fresh from the server — never cached, so
+    // normal F5 refresh always shows the current version
+    if (filePath.endsWith('.html')) {
+      res.setHeader('Cache-Control', 'no-store, must-revalidate');
+    }
+  }
+}));
+// API responses are live data — forbid all browser/proxy caching
+app.use('/api', function (req, res, next) {
+  res.setHeader('Cache-Control', 'no-store');
+  next();
+});
 
 mongoose.connect(process.env.MONGO_URI)
   .then(() => console.log('✅ MongoDB Connected'))

@@ -842,7 +842,10 @@ async function init() {
   }
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('/service-worker.js').catch(err => console.log('SW err', err));
+    // v3.0: no offline caching — remove any old worker so refreshes always show live data
+    navigator.serviceWorker.getRegistrations().then(function (regs) {
+      regs.forEach(function (r) { r.unregister(); });
+    }).catch(function () {});
   }
 }
 

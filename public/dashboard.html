@@ -1519,5 +1519,13 @@ async function reviewStory(id, action) {
 // ============ START ============
 init();
 </script>
+<script>
+// v3.0: no offline caching - remove any old service worker so refreshes always show live data
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.getRegistrations().then(function (regs) {
+    regs.forEach(function (r) { r.unregister(); });
+  }).catch(function () {});
+}
+</script>
 </body>
 </html>
