@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="version" content="2027-01-01-v6">
+<meta name="version" content="2027-01-01-v7">
 <meta name="theme-color" content="#04130d">
 <title>Pak Saaf Media Gallery | LG&amp;RDD, KP</title>
 <link rel="manifest" href="/manifest.json">
@@ -62,8 +62,9 @@ body{
 .topbar-inner{
   max-width:1400px;margin:0 auto;
   padding:14px 24px;
-  display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:16px;
+  display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px; /* equal side columns -> the pill is exactly centered */
 }
+.brand{justify-self:start}
 .topbar-right{justify-self:end;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 @media (max-width:1100px){
   .topbar-inner{grid-template-columns:1fr;justify-items:center;row-gap:10px}
@@ -75,7 +76,7 @@ body{
 /* The round "PAK SAAF O SHAFAAF KHYBER PAKHTUNKHWA" card sits in the CENTRE of the top header */
 .topbar-eyebrow{
   justify-self:center;margin-bottom:0;white-space:nowrap;
-  font-size:12px;letter-spacing:1.8px;
+  font-size:12px;letter-spacing:1.8px;text-align:center;
 }
 @media (max-width:780px){
   .topbar-eyebrow{font-size:10px;letter-spacing:1.1px;padding:7px 12px;max-width:100%;white-space:normal;text-align:center}
@@ -90,7 +91,7 @@ body{
 .logo-img:hover{transform:translateY(-2px) scale(1.03)}
 .brand-text{display:flex;flex-direction:column;line-height:1.2}
 .brand-title{font-family:'Plus Jakarta Sans';font-weight:800;font-size:17px;letter-spacing:-0.3px}
-.brand-sub{font-size:11px;color:var(--text-soft);text-transform:uppercase;letter-spacing:1.5px}
+.brand-sub{font-size:11px;color:var(--text-soft);text-transform:uppercase;letter-spacing:1.5px;white-space:nowrap}
 .live-pill{
   display:inline-flex;align-items:center;gap:8px;
   padding:8px 14px;border-radius:99px;
@@ -173,7 +174,7 @@ body{
   backdrop-filter:blur(20px);
   border:1px solid var(--glass-border);
   border-radius:14px;
-  padding:18px;text-align:center;
+  padding:16px 12px;text-align:center;
   position:relative;overflow:hidden;
   transition:all 0.3s;
 }
@@ -185,13 +186,14 @@ body{
 .stat-value{
   font-family:'Plus Jakarta Sans';font-weight:800;
   font-size:26px;line-height:1;letter-spacing:-1px;
+  white-space:nowrap; /* "6 Days", "4 Pairs" ... always on ONE line */
   background:linear-gradient(135deg,#fff,var(--green-glow));
   -webkit-background-clip:text;background-clip:text;
   -webkit-text-fill-color:transparent;
 }
 .stat-label{
-  font-size:10px;color:var(--text-mute);
-  text-transform:uppercase;letter-spacing:1.3px;
+  font-size:9.5px;color:var(--text-mute);
+  text-transform:uppercase;letter-spacing:0.9px;
   margin-top:6px;font-weight:600;
 }
 
@@ -746,7 +748,7 @@ footer{
 <!-- ===================== GLOBAL HERO (visible on every tab) ===================== -->
 <section class="hero">
   <h1>Pak Saaf Media Gallery</h1>
-  <p>Photos, videos &amp; success stories documenting cleanliness &amp; sanitation activities <br class="hero-br">across all 38 districts and 3,633 Village Councils of Khyber Pakhtunkhwa.</p>
+  <p>Photos, videos &amp; success stories documenting cleanliness &amp; sanitation activities <br class="hero-br">across all 38 districts, 132 tehsils and 3,633 Village Councils of Khyber Pakhtunkhwa.</p>
 
   <div class="hero-stats">
     <div class="stat-card">
@@ -767,15 +769,15 @@ footer{
     </div>
     <div class="stat-card">
       <div class="stat-value">4 Pairs</div>
-      <div class="stat-label">Per VC / Day · 6 Days</div>
+      <div class="stat-label">Per VC / Day / 6 Days</div>
     </div>
     <div class="stat-card">
       <div class="stat-value">4 Videos</div>
-      <div class="stat-label">Per VC / Day · 6 Days</div>
+      <div class="stat-label">Per VC / Day / 6 Days</div>
     </div>
     <div class="stat-card">
       <div class="stat-value">4 Stories</div>
-      <div class="stat-label">Per VC · Overall</div>
+      <div class="stat-label">Per VC / Overall</div>
     </div>
   </div>
 </section>
@@ -799,7 +801,7 @@ footer{
 <div id="tabImages">
 
 <div class="section-head">
-  <h2 class="section-title" id="sectionTitle">District Gallery</h2>
+  <h2 class="section-title" id="sectionTitle">Image Gallery</h2>
   <div class="section-meta" id="sectionMeta">Loading districts…</div>
 </div>
 
@@ -1201,7 +1203,7 @@ async function switchTab(tab) {
   document.getElementById('tabBtnVideos').classList.toggle('active', tab === 'videos');
   document.getElementById('tabBtnStories').classList.toggle('active', tab === 'stories');
 
-  const titles = { images: 'District Gallery', videos: 'Video Gallery', stories: 'Success Stories' };
+  const titles = { images: 'Image Gallery', videos: 'Video Gallery', stories: 'Success Stories' };
   document.getElementById('sectionTitle').innerText = titles[tab];
 
   if (tab === 'videos') await loadVideoDistrictThumbs();
@@ -1362,7 +1364,7 @@ async function openVCStories(vcId, vcName) {
 }
 
 function renderStoriesInModal(stories) {
-  document.getElementById('modalMeta').innerText = 'Approved success stories · click a thumbnail to play';
+  document.getElementById('modalMeta').innerText = 'Approved success stories · click a card to play';
   const backBtn = `<button class="btn-back" onclick="openTehsil('${escapeHtml(currentTehsil)}')">← Back to Village Councils</button>`;
   if (stories.length === 0) {
     storyPhotosByCard = [];
@@ -1372,47 +1374,60 @@ function renderStoriesInModal(stories) {
 
   storyPhotosByCard = [];
   videoPlaybackList = []; // story videos reuse the shared video player modal
-  const cards = stories.map(function(s) {
-    const storyVids = (s.videos || []).filter(function(v) { return v && v.url; });
-    // SMALL thumbnails, 4 per row — exactly like the Videos tab (one row of up to 4 videos per story / VC)
-    const videoCards = storyVids.map(function(v) {
-      const idx = videoPlaybackList.length;
-      videoPlaybackList.push({ url: v.url, date: s.submittedAt, sizeMB: v.sizeMB, title: s.title || 'Success Story' });
-      const durationChip = (v.durationSec !== undefined && v.durationSec !== null)
-        ? `<span class="video-duration">${formatDuration(v.durationSec)}</span>` : '';
-      return `
-        <div class="story-video-card" onclick="openVideoModal(${idx})">
-          <div class="video-thumb-fallback">🎬</div>
-          ${v.thumbUrl ? `<img class="video-thumb" src="${v.thumbUrl}" alt="Story video thumbnail" loading="lazy" onerror="this.remove()">` : ''}
-          <div class="video-play-overlay"><div class="video-play-icon">▶</div></div>
-          ${durationChip}
-        </div>`;
-    }).join('');
-    const photos = (s.photos || []).map(function(p) { return p && p.url; }).filter(Boolean);
-    const cardIdx = storyPhotosByCard.length;
-    storyPhotosByCard.push(photos);
-
+  // ONE ROW of cards (up to 4 per VC) — exactly like the Videos tab, not one below the other
+  const cards = [];
+  stories.forEach(function(s) {
     const metaBits = [];
     if (s.district) metaBits.push(escapeHtml(s.district));
     if (s.tehsil) metaBits.push(escapeHtml(s.tehsil));
     if (s.submittedAt) metaBits.push('🗓️ ' + escapeHtml(formatTabDate(s.submittedAt)));
-    if (s.officerName) metaBits.push('👤 ' + escapeHtml(s.officerName));
+    const metaLine = metaBits.join('<span class="dot"></span>');
+    const storyVids = (s.videos || []).filter(function(v) { return v && v.url; });
+    storyVids.forEach(function(v, vi) {
+      const idx = videoPlaybackList.length;
+      videoPlaybackList.push({ url: v.url, date: s.submittedAt, sizeMB: v.sizeMB, title: s.title || 'Success Story' });
+      const durationChip = (v.durationSec !== undefined && v.durationSec !== null)
+        ? `<span class="video-duration">${formatDuration(v.durationSec)}</span>` : '';
+      cards.push(`
+        <div class="card" style="padding:0;" onclick="openVideoModal(${idx})" title="${escapeHtml(s.description || '')}">
+          <div class="story-video-card" style="border:none;border-radius:0;aspect-ratio:16/9;">
+            <div class="video-thumb-fallback">🎬</div>
+            ${v.thumbUrl ? `<img class="video-thumb" src="${v.thumbUrl}" alt="Story video thumbnail" loading="lazy" onerror="this.remove()">` : ''}
+            <div class="video-play-overlay"><div class="video-play-icon">▶</div></div>
+            ${durationChip}
+            ${storyVids.length > 1 ? `<span class="video-date-chip">Video ${vi + 1} of ${storyVids.length}</span>` : ''}
+          </div>
+          <div class="card-body">
+            <div class="card-title" style="font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(s.title || 'Untitled Story')}</div>
+            <div class="card-sub">${metaLine}</div>
+          </div>
+        </div>`);
+    });
+    // Legacy photo-only stories: show up to 4 photo cards in the same row
+    const photos = (s.photos || []).map(function(p) { return p && p.url; }).filter(Boolean);
+    const cardIdx = storyPhotosByCard.length;
+    storyPhotosByCard.push(photos);
+    photos.slice(0, 4).forEach(function(url, j) {
+      cards.push(`
+        <div class="card" style="padding:0;" onclick="openStoryPhoto(${cardIdx}, ${j})">
+          <div class="story-video-card" style="border:none;border-radius:0;aspect-ratio:16/9;">
+            <img class="video-thumb" src="${url}" alt="Story photo ${j + 1}" loading="lazy">
+            <div class="video-play-overlay"><div class="video-play-icon">🖼</div></div>
+          </div>
+          <div class="card-body">
+            <div class="card-title" style="font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(s.title || 'Untitled Story')}</div>
+            <div class="card-sub">${metaLine}</div>
+          </div>
+        </div>`);
+    });
+  });
 
-    const photoThumbs = photos.slice(0, 4).map(function(url, j) {
-      return `<img src="${url}" alt="Story photo ${j + 1}" loading="lazy" onclick="openStoryPhoto(${cardIdx}, ${j})">`;
-    }).join('');
-
-    return `
-      <div class="story-card">
-        <div class="story-title">${escapeHtml(s.title || 'Untitled Story')}</div>
-        <div class="story-meta">${metaBits.join('<span class="dot"></span>')}${storyVids.length ? '<span class="dot"></span>' + storyVids.length + ' video' + (storyVids.length === 1 ? '' : 's') : ''}</div>
-        <div class="story-desc" onclick="toggleStoryDesc(this)" title="Click to expand">${escapeHtml(s.description || '')}</div>
-        ${videoCards ? `<div class="story-video-grid">${videoCards}</div>` : ''}
-        ${photoThumbs ? `<div class="story-photos">${photoThumbs}</div>` : ''}
-      </div>`;
-  }).join('');
-
-  document.getElementById('modalBody').innerHTML = backBtn + `<div class="stories-list">${cards}</div>`;
+  if (cards.length === 0) {
+    document.getElementById('modalBody').innerHTML = backBtn + tabEmptyState('⭐', 'No media in these stories yet.', '');
+    return;
+  }
+  document.getElementById('modalBody').innerHTML = backBtn + `<div class="grid" style="grid-template-columns:repeat(4,1fr);gap:16px;">${cards.join('')}</div>` +
+    `<style>@media (max-width:900px){#modalBody .grid{grid-template-columns:repeat(2,1fr) !important}}@media (max-width:560px){#modalBody .grid{grid-template-columns:1fr !important}}</style>`;
 }
 
 function toggleStoryDesc(el) {

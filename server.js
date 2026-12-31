@@ -1554,7 +1554,9 @@ app.get('/api/stories/pending', auth, async (req, res) => {
   } catch (e) { res.json([]); }
 });
 
-// Admin: approve (goes public) or reject (deleted permanently)
+// Admin: approve (goes public) or reject.
+// REJECT = videos/photos are deleted from storage PERMANENTLY (nothing is kept), but a small
+// "rejected" record stays so the VC officer sees "your story was rejected — upload another one".
 app.post('/api/stories/:id/review', auth, async (req, res) => {
   try {
     if (req.user.role !== 'admin') return res.status(403).json({ msg: 'Admin only' });
@@ -1569,9 +1571,15 @@ app.post('/api/stories/:id/review', auth, async (req, res) => {
         try { if (v.thumbKey) await s3.send(new DeleteObjectCommand({ Bucket: process.env.R2_BUCKET_NAME, Key: v.thumbKey })); } catch (e) {}
       }
       for (const p of (story.photos || [])) { try { await cloudinary.uploader.destroy(p.publicId); } catch (e) {} }
-      await Story.findByIdAndDelete(req.params.id);
-      return res.json({ msg: 'Story rejected and removed' });
+      story.status = 'rejected';
+      story.videos = [];
+      story.photos = [];
+      story.reviewedAt = new Date();
+      story.reviewedBy = req.user.id;
+      await story.save();
+      return res.json({ msg: 'Story rejected. Its videos were deleted permanently; the VC account has been notified to upload another one.' });
     }
+    if (story.status === 'rejected') return res.status(400).json({ msg: 'This story was rejected and its videos no longer exist.' });
     story.status = 'approved';
     story.reviewedAt = new Date();
     story.reviewedBy = req.user.id;
