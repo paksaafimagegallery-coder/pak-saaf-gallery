@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="version" content="2026-10-22-v2">
+<meta name="version" content="2027-01-01-v6">
 <meta name="theme-color" content="#04130d">
 <title>Dashboard | Pak Saaf</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -279,6 +279,43 @@ textarea:focus{border-color:var(--green-primary);box-shadow:0 0 0 3px rgba(25,19
 .img-modal{display:none;position:fixed;inset:0;background:rgba(4,19,13,0.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:300;align-items:center;justify-content:center;cursor:zoom-out;padding:30px}
 .img-modal.open{display:flex}
 .img-modal img{max-width:92vw;max-height:86vh;border-radius:12px;border:1px solid var(--glass-border);box-shadow:0 20px 60px rgba(0,0,0,0.6)}
+
+/* ============ v6 ADDITIONS: toasts · labeled pair buttons · 4-per-row video thumbs · video modal · R2 storage ============ */
+.toast-wrap{position:fixed;bottom:22px;right:22px;z-index:500;display:flex;flex-direction:column;gap:8px;max-width:380px}
+.toast{padding:12px 16px;border-radius:12px;font-size:13px;line-height:1.45;font-weight:600;color:var(--text-bright);background:rgba(10,42,30,0.96);border:1px solid var(--glass-border);box-shadow:0 10px 30px rgba(0,0,0,0.45);opacity:0;transform:translateY(12px);transition:all 0.3s ease}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast.ok{border-color:rgba(25,195,125,0.5);color:var(--green-glow)}
+.toast.warn{border-color:rgba(244,183,64,0.55);color:var(--gold-soft)}
+.toast.err{border-color:rgba(255,90,110,0.55);color:var(--red-soft)}
+.pair-file-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.pair-file-btn{flex-shrink:0;width:auto;margin:0;padding:9px 14px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.pair-file-btn.before{background:linear-gradient(135deg,#ff5a6e,#cc3046);color:#fff;box-shadow:0 4px 14px rgba(255,90,110,0.25)}
+.pair-file-btn.after{background:linear-gradient(135deg,var(--green-primary),var(--green-deep));color:#04130d;box-shadow:0 4px 14px rgba(25,195,125,0.25)}
+.pair-file-name{flex:1;min-width:120px;font-size:12px;color:var(--text-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pair-file-name.has{color:var(--green-glow)}
+.thumb-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}
+@media(max-width:900px){.thumb-row{grid-template-columns:repeat(2,1fr)}}
+.mini-video{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;cursor:pointer;border:1px solid var(--glass-border);background:linear-gradient(135deg,var(--bg-soft),#0a2a1e);transition:all 0.25s}
+.mini-video:hover{transform:translateY(-2px);border-color:var(--green-primary);box-shadow:0 10px 24px rgba(0,0,0,0.4)}
+.mini-video img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.mini-video .play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(4,19,13,0.35)}
+.mini-video .play span{width:36px;height:36px;border-radius:50%;background:rgba(4,19,13,0.7);border:1px solid rgba(255,255,255,0.4);display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;padding-left:3px;transition:all 0.2s}
+.mini-video:hover .play span{background:var(--green-primary);border-color:var(--green-primary);color:#04130d;transform:scale(1.1)}
+.mini-video .dur{position:absolute;bottom:6px;right:6px;background:rgba(4,19,13,0.85);border:1px solid var(--glass-border);padding:2px 7px;border-radius:6px;font-size:10px;font-weight:700;color:var(--text-bright)}
+.mini-video .del{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:8px;border:none;background:rgba(204,48,70,0.9);color:#fff;cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity 0.2s}
+.mini-video:hover .del{opacity:1}
+.video-modal{display:none;position:fixed;inset:0;background:rgba(4,19,13,0.93);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:350;align-items:center;justify-content:center;flex-direction:column;gap:14px;padding:30px;cursor:zoom-out}
+.video-modal.open{display:flex}
+.video-modal video{max-width:92vw;max-height:80vh;border-radius:12px;background:#000;border:1px solid var(--glass-border);box-shadow:0 20px 60px rgba(0,0,0,0.7)}
+.video-modal .vm-title{font-family:'Plus Jakarta Sans';font-weight:700;font-size:14px;color:var(--text-bright);text-align:center;max-width:80vw}
+.filter-hint{font-size:11px;color:var(--text-mute);margin-top:-10px;margin-bottom:14px}
+.storage-r2-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin-top:6px}
+.storage-r2-tile{background:rgba(0,0,0,0.22);border:1px solid var(--glass-border);border-radius:14px;padding:18px}
+.storage-r2-tile h3{font-family:'Plus Jakarta Sans';font-weight:700;font-size:15px;margin-bottom:10px;color:var(--text-bright)}
+.storage-r2-tile p{font-size:12px;line-height:1.55}
+.district-breakdown{max-height:230px;overflow-y:auto;border:1px solid var(--glass-border);border-radius:10px;margin-top:8px}
+.district-breakdown table{margin-top:0;font-size:12px}
+.district-breakdown th,.district-breakdown td{padding:8px 10px}
 </style>
 </head>
 <body>
@@ -430,11 +467,14 @@ textarea:focus{border-color:var(--green-primary);box-shadow:0 0 0 3px rgba(25,19
   <!-- ============ ANALYTICS SECTION ============ -->
   <div class="section" id="section-analytics">
     <div class="card">
-      <h2>📊 Live Compliance Analytics</h2>
+      <h2>📊 Live Compliance Analytics <span class="count-pill" id="analyticsScope" style="margin-left:auto;font-size:11px;">All Districts (Global)</span></h2>
       <div id="analyticsFilters" style="display:none;flex-wrap:wrap;gap:10px;margin-bottom:20px;align-items:center;">
-        <input type="text" id="a_vc_search" list="vclist" placeholder="Search VC to filter analytics (leave empty for Global)..." style="flex:2;min-width:200px;margin-bottom:0;padding:11px 14px;border:1px solid var(--glass-border);border-radius:10px;background:rgba(0,0,0,0.25);color:var(--text-bright);font-size:13px;box-sizing:border-box">
-        <button class="btn" style="width:auto;padding:11px 20px;margin-bottom:0;" onclick="loadAnalytics()">🔍 Filter Analytics</button>
+        <select id="a_dist" style="flex:1;min-width:160px;margin-bottom:0;"></select>
+        <select id="a_tehsil" style="flex:1;min-width:160px;margin-bottom:0;"></select>
+        <select id="a_vc" style="flex:1;min-width:180px;margin-bottom:0;"></select>
+        <button class="btn" style="width:auto;padding:11px 20px;margin-bottom:0;" onclick="loadAnalytics()">🔍 Apply Filters</button>
       </div>
+      <p class="filter-hint">District → Tehsil → Village Council. Leave a level empty to see the aggregate of everything below it.</p>
       <div class="analytics-row" id="analyticsRow">
         <div class="stat-box"><h3 id="statTotalVcs">0</h3><p>Total VCs</p></div>
         <div class="stat-box"><h3 id="statUploadedToday">0</h3><p>Uploaded Today</p></div>
@@ -449,12 +489,15 @@ textarea:focus{border-color:var(--green-primary);box-shadow:0 0 0 3px rgba(25,19
     <div class="card">
       <h2>🖼️ Manage Images</h2>
       <p id="officerVcName" style="display:none;color:var(--text-soft);font-size:13px;margin-bottom:15px;">Your Village Council: <strong></strong></p>
-      <div id="galleryFilters" style="display:none;flex-wrap:wrap;gap:10px;margin-bottom:20px;align-items:center;">
-        <input type="text" id="g_vc_search" list="vclist" placeholder="Type VC name (e.g. Akhroota)..." style="flex:2;min-width:200px;margin-bottom:0;padding:11px 14px;border:1px solid var(--glass-border);border-radius:10px;background:rgba(0,0,0,0.25);color:var(--text-bright);font-size:13px;box-sizing:border-box">
-        <datalist id="vclist"></datalist>
+      <div id="galleryFilters" style="display:none;flex-wrap:wrap;gap:10px;margin-bottom:12px;align-items:center;">
+        <select id="g_dist" onchange="onGalleryDistrictChange()" style="flex:1;min-width:160px;margin-bottom:0;"></select>
+        <select id="g_tehsil" onchange="onGalleryTehsilChange()" style="flex:1;min-width:160px;margin-bottom:0;"></select>
+        <select id="g_vc" style="flex:1;min-width:180px;margin-bottom:0;"></select>
         <select id="g_date" style="flex:1;min-width:140px;margin-bottom:0;"></select>
         <button class="btn" style="width:auto;padding:11px 20px;margin-bottom:0;" onclick="loadGallery()">🔍 Load Images</button>
       </div>
+      <datalist id="vclist"></datalist>
+      <p class="filter-hint" id="galleryHint">District → Tehsil → Village Council → Date. Each loaded pair has its own 🗑 button; "Clear Day" removes the whole date.</p>
       <div id="adminGallery"></div>
     </div>
   </div>
@@ -493,6 +536,44 @@ textarea:focus{border-color:var(--green-primary);box-shadow:0 0 0 3px rgba(25,19
           <p id="bandwidthText" style="text-align:center;margin-top:10px;font-weight:600;color:var(--gold-soft);font-size:13px;"></p>
         </div>
       </div>
+    </div>
+
+    <!-- Cloudflare R2: Videos + Success Stories (real storage position) -->
+    <div class="card">
+      <h2>📼 Cloudflare R2 Storage — Videos &amp; Success Stories</h2>
+      <p style="color:var(--text-soft);font-size:13px;margin-bottom:18px;line-height:1.6;">Live position of the video storage on your Cloudflare account (bucket <strong>pak-saaf-gallery</strong>). Gallery videos are deleted automatically after <strong>6 working days</strong>; Success Story videos stay <strong>permanently</strong> until a story is deleted or rejected.</p>
+      <div class="analytics-row">
+        <div class="stat-box"><h3 id="r2VideoCount">—</h3><p>Gallery Videos Stored</p></div>
+        <div class="stat-box"><h3 id="r2VideoSize">—</h3><p>Gallery Videos Size</p></div>
+        <div class="stat-box"><h3 id="r2StoryCount">—</h3><p>Story Videos Stored</p></div>
+        <div class="stat-box"><h3 id="r2StorySize">—</h3><p>Story Videos Size</p></div>
+        <div class="stat-box"><h3 id="r2TotalSize">—</h3><p>Total on R2 (Free Tier 10 GB)</p></div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:30px;align-items:center;justify-content:center;">
+        <div style="flex:1;min-width:250px;max-width:300px;">
+          <h3 style="text-align:center;margin-bottom:10px;">Videos vs R2 Free Tier (10 GB)</h3>
+          <div style="height:200px;"><canvas id="r2VideoChart"></canvas></div>
+          <p id="r2VideoText" style="text-align:center;margin-top:10px;font-weight:600;color:var(--gold-soft);font-size:13px;"></p>
+        </div>
+        <div style="flex:1;min-width:250px;max-width:300px;">
+          <h3 style="text-align:center;margin-bottom:10px;">Success Stories vs R2 Free Tier (10 GB)</h3>
+          <div style="height:200px;"><canvas id="r2StoryChart"></canvas></div>
+          <p id="r2StoryText" style="text-align:center;margin-top:10px;font-weight:600;color:var(--green-glow);font-size:13px;"></p>
+        </div>
+      </div>
+      <div class="storage-r2-grid">
+        <div class="storage-r2-tile">
+          <h3>🎬 Gallery Videos by District</h3>
+          <p id="r2VideoMeta">—</p>
+          <div class="district-breakdown"><table><thead><tr><th>District</th><th>Videos</th><th>Size</th></tr></thead><tbody id="r2VideoByDistrict"><tr><td colspan="3" style="color:var(--text-mute)">Loading…</td></tr></tbody></table></div>
+        </div>
+        <div class="storage-r2-tile">
+          <h3>⭐ Success Story Videos by District</h3>
+          <p id="r2StoryMeta">—</p>
+          <div class="district-breakdown"><table><thead><tr><th>District</th><th>Videos</th><th>Size</th></tr></thead><tbody id="r2StoryByDistrict"><tr><td colspan="3" style="color:var(--text-mute)">Loading…</td></tr></tbody></table></div>
+        </div>
+      </div>
+      <p style="font-size:11px;color:var(--text-mute);margin-top:14px;">Sizes are the uploaded video files (thumbnails of about 15 KB each are extra). The 10 GB free tier is Cloudflare's monthly storage allowance for R2.</p>
     </div>
   </div>
 
@@ -668,11 +749,13 @@ textarea:focus{border-color:var(--green-primary);box-shadow:0 0 0 3px rgba(25,19
             <label class="field-label">Village Council</label>
             <select id="videoVcSelect" onchange="loadVideoPanel()"></select>
           </div>
+          <label class="field-label">Date (today or any of the last 5 working days)</label>
+          <select id="videoDate" onchange="loadVideoPanel()"></select>
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px;">
-            <p style="margin:0">📅 Today (PKT): <strong id="videoTodayDate">—</strong></p>
-            <span class="count-pill" id="videoCountPill">0 / 4 videos used today</span>
+            <p style="margin:0">📅 Uploading for: <strong id="videoSelectedDate">—</strong></p>
+            <span class="count-pill" id="videoCountPill">0 / 4 videos on this date</span>
           </div>
-          <p style="font-size:12px;color:var(--text-mute);">Village Council: <strong id="videoVcName"></strong> · Max 2 minutes · Max 20MB per video</p>
+          <p style="font-size:12px;color:var(--text-mute);">Village Council: <strong id="videoVcName"></strong> · Max 2 minutes · Max 20MB per video · 4 videos per date</p>
           <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0 14px;">
             <input type="file" id="videoBulkFile" accept="video/*" multiple style="display:none" onchange="handleBulkVideos(this)">
             <button class="btn btn-gold" style="width:auto;padding:9px 16px;font-size:13px;" onclick="document.getElementById('videoBulkFile').click()">📤 Choose Videos (up to 4 at once)</button>
@@ -684,12 +767,13 @@ textarea:focus{border-color:var(--green-primary);box-shadow:0 0 0 3px rgba(25,19
       <div style="flex:1;min-width:280px;max-width:380px">
         <div class="card">
           <h2>📋 Video Rules</h2>
-          <p style="margin-bottom:14px">🎬 Record a short clip of <strong>today's sanitation work</strong> in your Village Council.</p>
-          <p style="margin-bottom:14px">📌 <strong>4 videos per day</strong> maximum</p>
+          <p style="margin-bottom:14px">🎬 Record a short clip of <strong>sanitation work</strong> in your Village Council.</p>
+          <p style="margin-bottom:14px">📅 Upload for <strong>today or any of the last 5 working days</strong> (Sundays skipped) — same dates as images</p>
+          <p style="margin-bottom:14px">📌 <strong>4 videos per date</strong> maximum · 6 dates per VC in the rolling window</p>
           <p style="margin-bottom:14px">⏱ Maximum <strong>2 minutes</strong> (120 seconds) per video</p>
-          <p style="margin-bottom:14px">💾 Maximum <strong>20MB after compression</strong></p>
+          <p style="margin-bottom:14px">💾 Maximum <strong>20MB</strong> per video</p>
           <p style="margin-bottom:14px">📸 A thumbnail is captured automatically</p>
-          <p>🗑 Videos can be deleted on the day they are uploaded</p>
+          <p>🗑 Wrong video? Delete it yourself in <strong>Video Management</strong> any time inside the 6-day window</p>
         </div>
       </div>
     </div>
@@ -707,14 +791,18 @@ textarea:focus{border-color:var(--green-primary);box-shadow:0 0 0 3px rgba(25,19
             <label class="field-label">Tehsil</label>
             <select id="storyTehsilSelect" onchange="updateStoryVCs()"></select>
             <label class="field-label">Village Council</label>
-            <select id="storyVcSelect"></select>
+            <select id="storyVcSelect" onchange="loadStoryUsage()"></select>
           </div>
-          <p id="storyIntroText" style="margin-bottom:14px">Share a cleanliness achievement from your Village Council. Attach short videos (up to 3). An admin will review it before publishing.</p>
+          <p id="storyIntroText" style="margin-bottom:10px">Share a cleanliness achievement from your Village Council. Attach short videos (up to 4). An admin will review it before publishing.</p>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+            <span class="count-pill" id="storyUsagePill">Story videos used: — / 4</span>
+            <span style="font-size:11px;color:var(--text-mute);">Permanent limit: <strong style="color:var(--gold-soft);">4 story videos per Village Council</strong> in total. To add new ones, delete a previous story first.</span>
+          </div>
           <label class="field-label">Title (required)</label>
           <input type="text" id="storyTitle" placeholder="e.g., Clean drinking water restored in our VC" maxlength="120">
           <label class="field-label">Description</label>
           <textarea id="storyDesc" placeholder="Describe the activity, who participated, and the impact it made..." maxlength="2000"></textarea>
-          <label class="field-label">Story Videos (up to 3 · max 2 minutes each · max 20MB each)</label>
+          <label class="field-label">Story Videos (max 4 per VC · max 2 minutes each · max 20MB each)</label>
           <input type="file" id="storyVideos" accept="video/*" multiple onchange="pickStoryVideos(this)">
           <div id="storyUploadStatus" style="font-size:12px;color:var(--gold-soft);margin:6px 0;min-height:16px;"></div>
           <button class="btn" id="storySubmitBtn" onclick="submitStory()">🚀 Submit Story for Review</button>
@@ -757,11 +845,14 @@ textarea:focus{border-color:var(--green-primary);box-shadow:0 0 0 3px rgba(25,19
   <!-- ============ VIDEO ANALYTICS SECTION ============ -->
   <div class="section" id="section-videoanalytics">
     <div class="card">
-      <h2>📈 Video Compliance Analytics</h2>
-      <div id="videoAnalyticsFilters" style="display:none;flex-wrap:wrap;gap:10px;margin-bottom:20px;align-items:center;">
-        <input type="text" id="va_vc_search" list="vclist" placeholder="Search VC to filter video analytics (leave empty for Global)..." style="flex:2;min-width:200px;margin-bottom:0;padding:11px 14px;border:1px solid var(--glass-border);border-radius:10px;background:rgba(0,0,0,0.25);color:var(--text-bright);font-size:13px;box-sizing:border-box">
-        <button class="btn" style="width:auto;padding:11px 20px;margin-bottom:0;" onclick="loadVideoAnalytics()">🔍 Filter</button>
+      <h2>📈 Video Compliance Analytics <span class="count-pill" id="videoAnalyticsScope" style="margin-left:auto;font-size:11px;">All Districts (Global)</span></h2>
+      <div id="videoAnalyticsFilters" style="display:none;flex-wrap:wrap;gap:10px;margin-bottom:12px;align-items:center;">
+        <select id="va_dist" style="flex:1;min-width:160px;margin-bottom:0;"></select>
+        <select id="va_tehsil" style="flex:1;min-width:160px;margin-bottom:0;"></select>
+        <select id="va_vc" style="flex:1;min-width:180px;margin-bottom:0;"></select>
+        <button class="btn" style="width:auto;padding:11px 20px;margin-bottom:0;" onclick="loadVideoAnalytics()">🔍 Apply Filters</button>
       </div>
+      <p class="filter-hint">District → Tehsil → Village Council. Leave a level empty to see the aggregate of everything below it.</p>
       <div class="analytics-row" id="videoAnalyticsRow">
         <div class="stat-box"><h3 id="vstatTotalVcs">0</h3><p>Total VCs</p></div>
         <div class="stat-box"><h3 id="vstatCompliantToday">0</h3><p>4/4 Videos Today</p></div>
@@ -777,13 +868,15 @@ textarea:focus{border-color:var(--green-primary);box-shadow:0 0 0 3px rgba(25,19
   <div class="section" id="section-videomanage">
     <div class="card">
       <h2>🎬 Video Management</h2>
-      <p style="color:var(--text-soft);font-size:13px;margin-bottom:15px;">All VC videos from the 6-working-day window. Click a thumbnail to play; Delete removes the video from storage immediately.</p>
-      <div id="videoManageFilters" style="display:none;flex-wrap:wrap;gap:10px;margin-bottom:20px;align-items:center;">
-        <select id="vm_dist" onchange="updateVMTehsils()" style="flex:1;min-width:170px;margin-bottom:0;"></select>
-        <select id="vm_tehsil" style="flex:1;min-width:170px;margin-bottom:0;"></select>
-        <select id="vm_date" style="flex:1;min-width:150px;margin-bottom:0;"></select>
+      <p style="color:var(--text-soft);font-size:13px;margin-bottom:12px;" id="videoManageIntro">All VC videos from the 6-working-day window, 4 per row. Click a thumbnail to play; 🗑 removes the video from storage immediately.</p>
+      <div id="videoManageFilters" style="display:none;flex-wrap:wrap;gap:10px;margin-bottom:12px;align-items:center;">
+        <select id="vm_dist" style="flex:1;min-width:160px;margin-bottom:0;"></select>
+        <select id="vm_tehsil" style="flex:1;min-width:160px;margin-bottom:0;"></select>
+        <select id="vm_vc" style="flex:1;min-width:180px;margin-bottom:0;"></select>
+        <select id="vm_date" onchange="loadVideoManage()" style="flex:1;min-width:150px;margin-bottom:0;"></select>
         <button class="btn" style="width:auto;padding:11px 20px;margin-bottom:0;" onclick="loadVideoManage()">🔍 Load Videos</button>
       </div>
+      <p class="filter-hint" id="videoManageHint">District → Tehsil → Village Council → Date. Admin: select at least a District (or a VC) to load.</p>
       <div id="videoManageList"><p style="color:var(--text-soft);font-size:13px;">Select filters and click Load Videos.</p></div>
     </div>
   </div>
@@ -809,6 +902,12 @@ textarea:focus{border-color:var(--green-primary);box-shadow:0 0 0 3px rgba(25,19
   <!-- Image preview modal (Story photos) -->
   <div class="img-modal" id="imgModal" onclick="this.classList.remove('open')">
     <img id="imgModalImg" src="" alt="Preview">
+  </div>
+
+  <!-- Video preview modal (Approvals · Video Management · My Stories) -->
+  <div class="video-modal" id="dashVideoModal" onclick="closeDashVideo()">
+    <div class="vm-title" id="dashVideoTitle"></div>
+    <video id="dashVideoPlayer" controls autoplay playsinline></video>
   </div>
 
 </main>
@@ -928,17 +1027,38 @@ document.querySelectorAll('.nav-item[data-section]').forEach(item => {
       loadedSections[sec] = true;  // Mark as loaded
       if(sec === 'analytics') loadAnalytics();
       if(sec === 'noncompliant') loadNonCompliant();
-      if(sec === 'storage') loadCloudinaryUsage();
+      if(sec === 'storage') { loadCloudinaryUsage(); loadR2Storage(); }
       if(sec === 'users') loadUsers();
     }
   });
 });
 
 // ============ INITIALIZATION ============
+// Each pair gets two clearly labelled buttons: the 1st file is ALWAYS the BEFORE image, the 2nd the AFTER image
 function buildUploaders() {
   let html = '';
-  for(let i=1; i<=4; i++) html += `<div class="pair-uploader"><h4>Pair ${i}</h4><input type="file" id="p${i}b" accept="image/*"><input type="file" id="p${i}a" accept="image/*"></div>`;
+  for (let i = 1; i <= 4; i++) {
+    html += `<div class="pair-uploader"><h4>Pair ${i}</h4>
+      <div class="pair-file-row">
+        <button type="button" class="pair-file-btn before" onclick="document.getElementById('p${i}b').click()">📷 1 · Choose Before Image</button>
+        <span class="pair-file-name" id="p${i}b_name">No before image selected</span>
+        <input type="file" id="p${i}b" accept="image/*" style="display:none" onchange="showPairFileName(this)">
+      </div>
+      <div class="pair-file-row">
+        <button type="button" class="pair-file-btn after" onclick="document.getElementById('p${i}a').click()">✅ 2 · Choose After Image</button>
+        <span class="pair-file-name" id="p${i}a_name">No after image selected</span>
+        <input type="file" id="p${i}a" accept="image/*" style="display:none" onchange="showPairFileName(this)">
+      </div>
+    </div>`;
+  }
   document.getElementById('pairUploaders').innerHTML = html;
+}
+function showPairFileName(input) {
+  const label = document.getElementById(input.id + '_name');
+  if (!label) return;
+  const f = input.files && input.files[0];
+  label.textContent = f ? f.name : (input.id.endsWith('b') ? 'No before image selected' : 'No after image selected');
+  label.classList.toggle('has', !!f);
 }
 
 function getPakistanDateString(date = new Date()) {
@@ -974,6 +1094,10 @@ async function init() {
     hierarchy[v.District][v.Tehsil].push(v);
   });
 
+  // Video upload date selector (today + last 5 working days) — same list as images, both roles
+  document.getElementById('videoDate').innerHTML = dateOptionsHtml;
+  document.getElementById('vm_date').innerHTML = '<option value="">All Dates (6 Days)</option>' + dateOptionsHtml;
+
   // Set user info in sidebar
   if (userRole === 'admin') {
     document.getElementById('userName').textContent = 'DGLG Admin';
@@ -996,8 +1120,10 @@ async function init() {
     document.getElementById('userRole').textContent = 'VC Officer';
     document.getElementById('userAvatar').textContent = 'VC';
     document.getElementById('distName').innerText = `${localStorage.getItem('district')} → ${localStorage.getItem('vcName')}`;
+    // Image Management: officer only needs the date filter (their own VC is fixed)
     document.getElementById('galleryFilters').style.display = 'flex';
-    document.getElementById('g_vc_search').style.display = 'none';
+    ['g_dist', 'g_tehsil', 'g_vc'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
+    document.getElementById('galleryHint').innerText = 'Your Village Council · pick a date (or All Dates) and click Load Images. Each pair has its own 🗑 button; "Clear Day" removes the whole date.';
     document.getElementById('officerVcName').style.display = 'block';
     document.getElementById('officerVcName').querySelector('strong').innerText = localStorage.getItem('vcName');
     // Officers also see the Archive section (for their own VC reports)
@@ -1006,6 +1132,12 @@ async function init() {
     document.getElementById('adminArchiveUI').style.display = 'none';
     document.getElementById('officerArchiveUI').style.display = 'block';
     document.getElementById('officerVcLabel').innerText = `${localStorage.getItem('vcName')} (${localStorage.getItem('district')})`;
+    // Video Management for officers: own VC, date filter only
+    document.getElementById('navVideoManage').style.display = 'flex';
+    document.getElementById('videoManageFilters').style.display = 'flex';
+    ['vm_dist', 'vm_tehsil', 'vm_vc'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
+    document.getElementById('videoManageIntro').innerText = `Your Village Council (${localStorage.getItem('vcName') || ''}) · videos from the 6-working-day window, 4 per row. Click a thumbnail to play; 🗑 deletes a wrong video immediately.`;
+    document.getElementById('videoManageHint').innerText = 'Pick a date (or All Dates) and click Load Videos.';
   }
 
   // Populate district dropdowns (admin only)
@@ -1021,10 +1153,14 @@ async function init() {
     document.getElementById('storyDistSelect').innerHTML = dHtml;
     document.getElementById('vidZipDistSelect').innerHTML = dHtml;
     document.getElementById('storyZipDistSelect').innerHTML = dHtml;
-    document.getElementById('vm_dist').innerHTML = '<option value="">All Districts</option>' + Object.keys(hierarchy).map(d => `<option>${d}</option>`).join('');
-    document.getElementById('vm_date').innerHTML = '<option value="">All Dates</option>' + dateOptionsHtml;
 
-    // Populate VC datalist for search
+    // Cascading District → Tehsil → VC filters: Image Management, Analytics, Video Analytics, Video Management
+    bindCascade('g', null);
+    bindCascade('a', loadAnalytics);
+    bindCascade('va', loadVideoAnalytics);
+    bindCascade('vm', loadVideoManage);
+
+    // Populate VC datalist for search (used by Story Approvals)
     let vcListHtml = '';
     Object.keys(hierarchy).forEach(d => {
       Object.keys(hierarchy[d]).forEach(t => {
@@ -1047,33 +1183,96 @@ async function init() {
     vcDateSelect.innerHTML = '<option value="">Select a date…</option>' + dateOptionsHtml;
   }
 
-  document.getElementById('adminGallery').innerHTML = '<p style="color:var(--text-soft);text-align:center;font-size:13px;">Please select a date and click Load Images to view data.</p>';
+  document.getElementById('adminGallery').innerHTML = userRole === 'admin'
+    ? '<p style="color:var(--text-soft);text-align:center;font-size:13px;">Select District → Tehsil → Village Council, pick a date and click Load Images.</p>'
+    : '<p style="color:var(--text-soft);text-align:center;font-size:13px;">Pick a date and click Load Images to see your own uploads.</p>';
 }
 
-// ============ ANALYTICS ============
+// ============ SHARED CASCADE (District → Tehsil → Village Council) ============
+// prefix 'a' = Compliance Analytics · 'va' = Video Analytics · 'g' = Image Management · 'vm' = Video Management
+function fillDistrictOptions(sel, firstLabel) {
+  let html = `<option value="">${firstLabel}</option>`;
+  Object.keys(hierarchy).sort().forEach(d => { html += `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`; });
+  sel.innerHTML = html;
+}
+function fillTehsilOptions(sel, district, firstLabel) {
+  let html = `<option value="">${firstLabel}</option>`;
+  let list = [];
+  if (district) list = Object.keys(hierarchy[district] || {});
+  else Object.keys(hierarchy).forEach(d => { list = list.concat(Object.keys(hierarchy[d])); });
+  [...new Set(list)].sort().forEach(t => { html += `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`; });
+  sel.innerHTML = html;
+}
+function fillVcOptions(sel, district, tehsil, firstLabel) {
+  let html = `<option value="">${firstLabel}</option>`;
+  if (district) {
+    Object.keys(hierarchy[district] || {}).forEach(t => {
+      if (tehsil && t !== tehsil) return;
+      hierarchy[district][t].forEach(v => { html += `<option value="${v._id}">${escapeHtml(v['Village Councils'])}</option>`; });
+    });
+  }
+  sel.innerHTML = html;
+}
+function bindCascade(prefix, onChange) {
+  const dist = document.getElementById(prefix + '_dist');
+  const teh = document.getElementById(prefix + '_tehsil');
+  const vc = document.getElementById(prefix + '_vc');
+  if (!dist || !teh || !vc) return;
+  fillDistrictOptions(dist, 'All Districts');
+  fillTehsilOptions(teh, '', 'All Tehsils');
+  fillVcOptions(vc, '', '', 'All VCs (pick a district first)');
+  dist.addEventListener('change', () => {
+    fillTehsilOptions(teh, dist.value, 'All Tehsils');
+    fillVcOptions(vc, dist.value, teh.value, dist.value ? 'All VCs' : 'All VCs (pick a district first)');
+    if (onChange) onChange();
+  });
+  teh.addEventListener('change', () => {
+    fillVcOptions(vc, dist.value, teh.value, dist.value ? 'All VCs' : 'All VCs (pick a district first)');
+    if (onChange) onChange();
+  });
+  if (onChange) vc.addEventListener('change', onChange);
+}
+// Query string for the server: a VC beats district/tehsil; otherwise district and/or tehsil
+function cascadeParams(prefix) {
+  const dist = document.getElementById(prefix + '_dist');
+  const teh = document.getElementById(prefix + '_tehsil');
+  const vc = document.getElementById(prefix + '_vc');
+  const p = new URLSearchParams();
+  if (vc && vc.value) p.set('vcId', vc.value);
+  else {
+    if (dist && dist.value) p.set('district', dist.value);
+    if (teh && teh.value) p.set('tehsil', teh.value);
+  }
+  return p;
+}
+function cascadeLabel(prefix) {
+  const dist = document.getElementById(prefix + '_dist');
+  const teh = document.getElementById(prefix + '_tehsil');
+  const vc = document.getElementById(prefix + '_vc');
+  if (vc && vc.value && vc.selectedOptions[0]) return vc.selectedOptions[0].textContent;
+  if (teh && teh.value) return teh.value + ' · all VCs';
+  if (dist && dist.value) return dist.value + ' · all VCs';
+  return 'All Districts (Global)';
+}
+function onGalleryDistrictChange() {
+  const dist = document.getElementById('g_dist'), teh = document.getElementById('g_tehsil'), vc = document.getElementById('g_vc');
+  fillTehsilOptions(teh, dist.value, 'All Tehsils');
+  fillVcOptions(vc, dist.value, teh.value, dist.value ? 'All VCs' : 'All VCs (pick a district first)');
+}
+function onGalleryTehsilChange() {
+  const dist = document.getElementById('g_dist'), teh = document.getElementById('g_tehsil'), vc = document.getElementById('g_vc');
+  fillVcOptions(vc, dist.value, teh.value, dist.value ? 'All VCs' : 'All VCs (pick a district first)');
+}
+
+// ============ ANALYTICS (images) — District → Tehsil → VC filters ============
 async function loadAnalytics() {
   let url = '/api/stats/compliance';
   if (userRole === 'admin') {
-    const searchName = document.getElementById('a_vc_search').value.toLowerCase();
-    if (searchName) {
-      let foundVc = null;
-      for (const d in hierarchy) {
-        for (const t in hierarchy[d]) {
-          foundVc = hierarchy[d][t].find(v => v['Village Councils'].toLowerCase().includes(searchName));
-          if (foundVc) break;
-        }
-        if (foundVc) break;
-      }
-      if (foundVc) { url += '?vcId=' + foundVc._id; }
-      else {
-        document.getElementById('statTotalVcs').innerText = '0';
-        document.getElementById('statUploadedToday').innerText = '0';
-        document.getElementById('statUploaded6Days').innerText = '0';
-        if(chartInstance) chartInstance.destroy();
-        alert('No Village Council found with that name.');
-        return;
-      }
-    }
+    const qs = cascadeParams('a').toString();
+    if (qs) url += '?' + qs;
+    document.getElementById('analyticsScope').innerText = cascadeLabel('a');
+  } else {
+    document.getElementById('analyticsScope').innerText = (localStorage.getItem('vcName') || 'Your VC') + ' · your Village Council';
   }
   const res = await fetch(url, { headers: { 'Authorization': 'Bearer ' + token } });
   const data = await res.json();
@@ -1111,39 +1310,50 @@ async function loadAnalytics() {
   });
 }
 
-// ============ AUTO-REFRESH for Analytics Search Box ============
-// When admin types in the VC search box, debounce the refresh (300ms delay)
-// When search is cleared (empty), immediately refresh to global view (3,633 VCs)
-// When search matches a VC, auto-filter to show that VC's stats
-let analyticsSearchTimer = null;
-function setupAnalyticsAutoRefresh() {
-  const searchInput = document.getElementById('a_vc_search');
-  if (!searchInput) return;
-  // Avoid attaching twice
-  if (searchInput.dataset.autoRefresh === 'true') return;
-  searchInput.dataset.autoRefresh = 'true';
-
-  searchInput.addEventListener('input', function() {
-    if (analyticsSearchTimer) clearTimeout(analyticsSearchTimer);
-    analyticsSearchTimer = setTimeout(() => {
-      loadAnalytics();
-    }, 300);
-  });
-
-  searchInput.addEventListener('keypress', function(e) {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      if (analyticsSearchTimer) clearTimeout(analyticsSearchTimer);
-      loadAnalytics();
-    }
-  });
+// ============ TOASTS + VIDEO PREVIEW MODAL (shared helpers) ============
+function showToast(message, type) {
+  let wrap = document.getElementById('toastWrap');
+  if (!wrap) { wrap = document.createElement('div'); wrap.id = 'toastWrap'; wrap.className = 'toast-wrap'; document.body.appendChild(wrap); }
+  const t = document.createElement('div');
+  t.className = 'toast ' + (type || 'info');
+  t.textContent = message;
+  wrap.appendChild(t);
+  setTimeout(() => t.classList.add('show'), 20);
+  setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 400); }, 5500);
 }
-// Call setup after init() has populated the search box
-const originalInit = init;
-init = async function() {
-  await originalInit();
-  setupAnalyticsAutoRefresh();
-};
+function openDashVideo(url, title) {
+  if (!url) return;
+  const player = document.getElementById('dashVideoPlayer');
+  document.getElementById('dashVideoTitle').textContent = title || 'Video preview';
+  player.src = url;
+  document.getElementById('dashVideoModal').classList.add('open');
+  player.play().catch(() => {});
+}
+function closeDashVideo() {
+  const player = document.getElementById('dashVideoPlayer');
+  try { player.pause(); } catch (e) {}
+  player.removeAttribute('src');
+  try { player.load(); } catch (e) {}
+  document.getElementById('dashVideoModal').classList.remove('open');
+}
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape' && document.getElementById('dashVideoModal').classList.contains('open')) closeDashVideo();
+});
+// Small thumbnail card used by Video Management / Approvals / My Stories (4 per row).
+// Videos are registered in a list and opened by index, so titles with quotes never break the onclick attribute.
+let dashVideoRegistry = [];
+function resetDashVideos() { dashVideoRegistry = []; }
+function openDashVideoAt(idx) { const it = dashVideoRegistry[idx]; if (it && it.url) openDashVideo(it.url, it.title); }
+function miniVideoHtml(v, opts) {
+  const o = opts || {};
+  dashVideoRegistry.push({ url: v.url, title: o.title || 'Video preview' });
+  const idx = dashVideoRegistry.length - 1;
+  const dur = (v.durationSec !== undefined && v.durationSec !== null) ? `<span class="dur">⏱ ${fmtDuration(v.durationSec)}</span>` : '';
+  const del = o.onDelete ? `<button class="del" title="Delete this video" onclick="event.stopPropagation();${o.onDelete}">🗑</button>` : '';
+  return `<div class="mini-video" onclick="openDashVideoAt(${idx})">
+    ${v.thumbUrl ? `<img src="${v.thumbUrl}" alt="" loading="lazy" onerror="this.remove()">` : ''}
+    <div class="play"><span>▶</span></div>${dur}${del}</div>`;
+}
 
 // ============ CLOUDINARY STORAGE ============
 async function loadCloudinaryUsage() {
@@ -1170,6 +1380,52 @@ async function loadCloudinaryUsage() {
     data: { labels: ['Used', 'Remaining'], datasets: [{ data: [data.bandwidth.used, bandwidthRemaining > 0 ? bandwidthRemaining : 0], backgroundColor: ['#f4b740', '#19c37d'], borderWidth: 0 }] },
     options: { responsive: true, maintainAspectRatio: false, cutout: '70%', plugins: { legend: { position: 'bottom', labels: { color: '#a7c4b6', font: { family: 'Inter', size: 11 } } } } }
   });
+}
+
+// ============ CLOUDFLARE R2 STORAGE (Videos + Success Stories) ============
+let r2VideoChartInstance = null, r2StoryChartInstance = null;
+function fmtMB(mb) {
+  const n = Number(mb) || 0;
+  if (n >= 1024) return (n / 1024).toFixed(2) + ' GB';
+  if (n >= 1) return n.toFixed(1) + ' MB';
+  return Math.round(n * 1024) + ' KB';
+}
+function r2Doughnut(canvasId, usedMB, color, limitMB) {
+  if (canvasId === 'r2VideoChart' && r2VideoChartInstance) r2VideoChartInstance.destroy();
+  if (canvasId === 'r2StoryChart' && r2StoryChartInstance) r2StoryChartInstance.destroy();
+  const remaining = Math.max(0, limitMB - usedMB);
+  const inst = new Chart(document.getElementById(canvasId).getContext('2d'), {
+    type: 'doughnut',
+    data: { labels: ['Used', 'Free'], datasets: [{ data: [usedMB, remaining], backgroundColor: [color, 'rgba(255,255,255,0.08)'], borderWidth: 0 }] },
+    options: { responsive: true, maintainAspectRatio: false, cutout: '70%', plugins: { legend: { position: 'bottom', labels: { color: '#a7c4b6', font: { family: 'Inter', size: 11 } } } } }
+  });
+  if (canvasId === 'r2VideoChart') r2VideoChartInstance = inst; else r2StoryChartInstance = inst;
+}
+function r2Breakdown(tbodyId, rows) {
+  const el = document.getElementById(tbodyId);
+  if (!rows || rows.length === 0) { el.innerHTML = '<tr><td colspan="3" style="color:var(--text-mute)">Nothing stored yet</td></tr>'; return; }
+  el.innerHTML = rows.map(r => `<tr><td>${escapeHtml(r.district)}</td><td>${r.count}</td><td>${fmtMB(r.sizeMB)}</td></tr>`).join('');
+}
+async function loadR2Storage() {
+  try {
+    const res = await fetch('/api/storage/r2', { headers: { 'Authorization': 'Bearer ' + token } });
+    if (!res.ok) return;
+    const d = await res.json();
+    const limitMB = (d.freeTierGB || 10) * 1024;
+    document.getElementById('r2VideoCount').innerText = d.videos.count;
+    document.getElementById('r2VideoSize').innerText = fmtMB(d.videos.sizeMB);
+    document.getElementById('r2StoryCount').innerText = d.stories.count;
+    document.getElementById('r2StorySize').innerText = fmtMB(d.stories.sizeMB);
+    document.getElementById('r2TotalSize').innerText = fmtMB(d.videos.sizeMB + d.stories.sizeMB);
+    document.getElementById('r2VideoMeta').innerText = `${d.videos.entries || 0} VC upload days in the 6-day window · ${d.videos.count} video files · rolled off automatically.`;
+    document.getElementById('r2StoryMeta').innerText = `${d.stories.stories || 0} stories (all statuses) · ${d.stories.count} permanent video files.`;
+    document.getElementById('r2VideoText').innerText = `${fmtMB(d.videos.sizeMB)} of ${fmtMB(limitMB)} free tier (${((d.videos.sizeMB / limitMB) * 100).toFixed(1)}%)`;
+    document.getElementById('r2StoryText').innerText = `${fmtMB(d.stories.sizeMB)} of ${fmtMB(limitMB)} free tier (${((d.stories.sizeMB / limitMB) * 100).toFixed(1)}%)`;
+    r2Doughnut('r2VideoChart', d.videos.sizeMB, '#f4b740', limitMB);
+    r2Doughnut('r2StoryChart', d.stories.sizeMB, '#19c37d', limitMB);
+    r2Breakdown('r2VideoByDistrict', d.videos.byDistrict);
+    r2Breakdown('r2StoryByDistrict', d.stories.byDistrict);
+  } catch (e) { /* silent */ }
 }
 
 // ============ NON-COMPLIANT ============
@@ -1201,34 +1457,49 @@ function updateNewTehsils() { let tHtml = '<option value="">Select Tehsil</optio
 function updateNewVCs() { let vHtml = '<option value="">Select VC</option>'; (hierarchy[newDistSelect.value][newTehsilSelect.value] || []).forEach(v => vHtml += `<option value="${v._id}" data-name="${v['Village Councils']}">${v['Village Councils']}</option>`); document.getElementById('newVcSelect').innerHTML = vHtml; }
 function updatePdfTehsils() { let tHtml = '<option value="">Select Tehsil</option>'; Object.keys(hierarchy[pdfDistSelect.value] || {}).forEach(t => tHtml += `<option>${t}</option>`); document.getElementById('pdfTehsilSelect').innerHTML = tHtml; }
 
-// ============ GALLERY ============
+// ============ GALLERY (Image Management — District → Tehsil → VC → Date; delete own uploads) ============
 async function loadGallery() {
   let targetVcId = vcId;
   if (userRole === 'admin') {
-    const searchName = document.getElementById('g_vc_search').value.toLowerCase();
-    if (!searchName) { document.getElementById('adminGallery').innerHTML = '<p style="color:var(--text-soft);text-align:center;font-size:13px;">Please type a VC name and click Load Images.</p>'; return; }
-    let foundVc = null;
-    for (const d in hierarchy) { for (const t in hierarchy[d]) { foundVc = hierarchy[d][t].find(v => v['Village Councils'].toLowerCase().includes(searchName)); if (foundVc) break; } if (foundVc) break; }
-    if (!foundVc) { document.getElementById('adminGallery').innerHTML = '<p style="color:var(--text-soft);text-align:center;font-size:13px;">No Village Council found with that name.</p>'; return; }
-    targetVcId = foundVc._id;
+    targetVcId = document.getElementById('g_vc').value;
+    if (!targetVcId) { document.getElementById('adminGallery').innerHTML = '<p style="color:var(--text-soft);text-align:center;font-size:13px;">Please select District → Tehsil → Village Council, then click Load Images.</p>'; return; }
   }
   const selectedDate = document.getElementById('g_date').value;
   let url = `/api/images?vcId=${targetVcId}`; if (selectedDate) url += `&date=${selectedDate}`;
   const res = await fetch(url); const entries = await res.json(); let html = '';
-  if (entries.length === 0) html = '<p style="color:var(--text-soft);text-align:center;font-size:13px;">No images found for this selection.</p>';
+  if (!Array.isArray(entries) || entries.length === 0) html = '<p style="color:var(--text-soft);text-align:center;font-size:13px;">No images found for this selection.</p>';
   entries.forEach(e => {
-    html += `<div style="border:1px solid var(--glass-border);border-radius:10px;margin-bottom:15px;padding:15px;background:rgba(0,0,0,0.2);"><div style="display:flex;justify-content:space-between;align-items:center;"><div><strong style="color:var(--green-glow);">${e.date}</strong> (${e.pairs.length} Pairs)</div>`;
-    if(userRole === 'admin') html += `<button class="btn-red" style="width:auto;padding:6px 12px;font-size:12px;" onclick="deleteDate('${e._id}')">🗑 Clear Day</button>`;
-    html += `</div><div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;">`;
+    html += `<div style="border:1px solid var(--glass-border);border-radius:10px;margin-bottom:15px;padding:15px;background:rgba(0,0,0,0.2);"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;"><div><strong style="color:var(--green-glow);">${e.date}</strong> (${e.pairs.length} Pairs)</div><button class="btn-red" style="width:auto;padding:6px 12px;font-size:12px;" onclick="deleteDate('${e._id}')">🗑 Clear Day</button></div><div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:12px;">`;
     e.pairs.forEach(p => {
       const thumbBefore = p.before.url.replace('/upload/', '/upload/w_150,h_112,c_fill/'); const thumbAfter = p.after.url.replace('/upload/', '/upload/w_150,h_112,c_fill/');
-      html += `<div style="position:relative;"><img src="${thumbBefore}" style="width:100px;height:75px;object-fit:cover;border-radius:6px;border:1px solid var(--glass-border);" alt="Before"><img src="${thumbAfter}" style="width:100px;height:75px;object-fit:cover;border-radius:6px;border:1px solid var(--glass-border);margin-left:4px;" alt="After"></div>`;
+      html += `<div style="position:relative;padding-top:4px;" title="Pair ${p.slot}: Before (red) → After (green)">
+        <div style="display:flex;gap:4px;">
+          <img src="${thumbBefore}" style="width:100px;height:75px;object-fit:cover;border-radius:6px;border:2px solid var(--red-alert);" alt="Before">
+          <img src="${thumbAfter}" style="width:100px;height:75px;object-fit:cover;border-radius:6px;border:2px solid var(--green-glow);" alt="After">
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px;"><span style="font-size:11px;color:var(--text-mute);">Pair ${p.slot}</span><button title="Delete this pair only" onclick="deletePair('${e._id}', ${p.slot})" style="background:rgba(204,48,70,0.85);color:#fff;border:none;border-radius:6px;padding:3px 8px;font-size:11px;cursor:pointer;font-family:inherit;">🗑 Delete pair</button></div>
+      </div>`;
     });
     html += `</div></div>`;
   });
   document.getElementById('adminGallery').innerHTML = html;
 }
-async function deleteDate(entryId) { if(!confirm('Delete ALL pairs for this date?')) return; await fetch(`/api/dateentry/${entryId}`, { method: 'DELETE', headers: { 'Authorization': 'Bearer ' + token } }); loadGallery(); if(loadedSections.analytics) loadAnalytics(); if(loadedSections.noncompliant) loadNonCompliant(); if(loadedSections.storage) loadCloudinaryUsage(); }
+async function deleteDate(entryId) {
+  if (!confirm('Delete ALL pairs for this date? This cannot be undone.')) return;
+  const res = await fetch(`/api/dateentry/${entryId}`, { method: 'DELETE', headers: { 'Authorization': 'Bearer ' + token } });
+  const d = await res.json().catch(() => ({}));
+  if (!res.ok) return showToast(d.msg || 'Could not delete this date.', 'err');
+  showToast('All pairs for the date were deleted.', 'ok');
+  loadGallery(); if (loadedSections.analytics) loadAnalytics(); if (loadedSections.noncompliant) loadNonCompliant(); if (loadedSections.storage) { loadCloudinaryUsage(); loadR2Storage(); }
+}
+async function deletePair(entryId, slot) {
+  if (!confirm('Delete this before/after pair only? The slot becomes free again.')) return;
+  const res = await fetch(`/api/dateentry/${entryId}/pair/${slot}`, { method: 'DELETE', headers: { 'Authorization': 'Bearer ' + token } });
+  const d = await res.json().catch(() => ({}));
+  if (!res.ok) return showToast(d.msg || 'Could not delete this pair.', 'err');
+  showToast('Pair deleted. You can upload a new pair in that slot.', 'ok');
+  loadGallery(); if (loadedSections.analytics) loadAnalytics(); if (loadedSections.noncompliant) loadNonCompliant();
+}
 
 // ============ UPLOAD ============
 async function uploadImages() {
@@ -1369,7 +1640,7 @@ if (userRole === 'admin') {
   document.getElementById('navVideoManage').style.display = 'flex';
   document.getElementById('navVideoNonCompliant').style.display = 'flex';
   const intro = document.getElementById('storyIntroText');
-  if (intro) intro.innerText = 'Publish a success story on behalf of any Village Council. Attach short videos (up to 3). Admin stories are published immediately.';
+  if (intro) intro.innerText = 'Publish a success story on behalf of any Village Council. Attach short videos (max 4 per VC in total). Admin stories are published immediately.';
   const msc = document.getElementById('myStoriesCard');
   if (msc) msc.innerHTML = '<h2>📚 Story Management</h2><p style="color:var(--text-soft);font-size:13px;">Admin stories are published immediately. Use <strong>Story Approvals</strong> to review ALL stories (Pending / Approved / Rejected / All) with filters by District, Tehsil and VC name — approve, reject or delete any story.</p>';
 } else {
@@ -1378,7 +1649,7 @@ if (userRole === 'admin') {
 }
 
 // Lazy-load wiring for the new panels (separate listeners — existing handler untouched)
-const newPanelLoaders = { video: loadVideoPanel, story: loadMyStories, approvals: loadPendingStories, videoanalytics: loadVideoAnalytics, videomanage: loadVideoManage, videononcompliant: loadVideoNonCompliant };
+const newPanelLoaders = { video: loadVideoPanel, story: function () { loadMyStories(); loadStoryUsage(); }, approvals: loadPendingStories, videoanalytics: loadVideoAnalytics, videomanage: loadVideoManage, videononcompliant: loadVideoNonCompliant };
 document.querySelectorAll('.nav-item[data-section]').forEach(item => {
   const loader = newPanelLoaders[item.dataset.section];
   if (loader) item.addEventListener('click', () => loader());
@@ -1390,10 +1661,17 @@ function currentVideoVcId() {
   return vcId;
 }
 
+// The date the officer/admin picked in the Upload Videos panel (defaults to today, PKT)
+function selectedVideoDate() {
+  const el = document.getElementById('videoDate');
+  return el && el.value ? el.value : getPakistanDateString();
+}
+
 async function loadVideoPanel() {
   if (videoUploadBusy) return; // do not clobber a slot card while an upload is in progress
   const today = getPakistanDateString();
-  document.getElementById('videoTodayDate').innerText = new Date(today + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+  const selectedDate = selectedVideoDate();
+  document.getElementById('videoSelectedDate').innerText = new Date(selectedDate + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) + (selectedDate === today ? ' (Today)' : '');
   const vcSel = document.getElementById('videoVcSelect');
   const targetVc = currentVideoVcId();
   document.getElementById('videoVcName').innerText = userRole === 'admin'
@@ -1401,24 +1679,24 @@ async function loadVideoPanel() {
     : (localStorage.getItem('vcName') || '');
   const grid = document.getElementById('videoSlotGrid');
   if (!targetVc) {
-    document.getElementById('videoCountPill').innerText = '0 / 4 videos used today';
+    document.getElementById('videoCountPill').innerText = `0 / 4 videos on ${selectedDate}`;
     grid.innerHTML = '<p style="color:var(--text-soft);font-size:13px;">Admin: choose District, Tehsil and Village Council above to upload videos for that VC.</p>';
     return;
   }
   grid.innerHTML = '<p style="color:var(--text-soft);font-size:13px;">Loading videos…</p>';
-  let todayVideos = [];
+  let dayVideos = [];
   try {
     const res = await fetch(`/api/videos/vc/${targetVc}`, { headers: newAuthHeaders() });
     if (res.ok) {
       const entries = await res.json();
-      const entry = (Array.isArray(entries) ? entries : []).find(e => e.date === today);
-      if (entry && Array.isArray(entry.videos)) todayVideos = entry.videos;
+      const entry = (Array.isArray(entries) ? entries : []).find(e => e.date === selectedDate);
+      if (entry && Array.isArray(entry.videos)) dayVideos = entry.videos;
     }
   } catch (e) { /* keep empty slots on network failure */ }
-  document.getElementById('videoCountPill').innerText = `${todayVideos.length} / 4 videos used today`;
+  document.getElementById('videoCountPill').innerText = `${dayVideos.length} / 4 videos on ${selectedDate}`;
   let html = '';
   for (let slot = 1; slot <= 4; slot++) {
-    const v = todayVideos.find(x => Number(x.slot) === slot);
+    const v = dayVideos.find(x => Number(x.slot) === slot);
     if (v) {
       html += `
         <div class="vslot occupied">
@@ -1450,8 +1728,9 @@ async function deleteVideo(id, refresh) {
   try {
     const res = await fetch(`/api/video/${id}`, { method: 'DELETE', headers: newAuthHeaders() });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) return alert(data.msg || 'Failed to delete video.');
+    if (!res.ok) { showToast(data.msg || 'Failed to delete video.', 'err'); return alert(data.msg || 'Failed to delete video.'); }
   } catch (e) { return alert('Failed to delete video.'); }
+  showToast('Video deleted from storage.', 'ok');
   if (refresh === 'manage') loadVideoManage(); else loadVideoPanel();
 }
 
@@ -1463,22 +1742,23 @@ async function handleBulkVideos(input) {
   if (videoUploadBusy) return alert('An upload is already in progress. Please wait for it to finish.');
   const targetVc = currentVideoVcId();
   if (!targetVc) return alert('Admin: please select a Village Council first.');
-  // Which slots are free today? The server is the source of truth.
+  const uploadDate = selectedVideoDate();
+  // Which slots are free on the selected date? The server is the source of truth.
   let occupied = [];
   try {
     const res = await fetch(`/api/videos/vc/${targetVc}`, { headers: newAuthHeaders() });
     if (res.ok) {
       const entries = await res.json();
-      const entry = (Array.isArray(entries) ? entries : []).find(e => e.date === getPakistanDateString());
+      const entry = (Array.isArray(entries) ? entries : []).find(e => e.date === uploadDate);
       occupied = (entry && Array.isArray(entry.videos)) ? entry.videos.map(x => Number(x.slot)) : [];
     }
-  } catch (e) { return alert('Could not check today\u2019s usage. Please try again.'); }
+  } catch (e) { return alert('Could not check the usage for this date. Please try again.'); }
   const freeSlots = [1, 2, 3, 4].filter(s => !occupied.includes(s));
-  if (!freeSlots.length) return alert('All 4 slots are used today. Delete a video to free a slot, or come back tomorrow.');
+  if (!freeSlots.length) return alert('All 4 slots are used on ' + uploadDate + '. Pick another date, or delete a video first.');
   const take = files.slice(0, freeSlots.length);
-  if (files.length > freeSlots.length) alert('Only ' + freeSlots.length + ' free slot(s) today \u2014 uploading the first ' + freeSlots.length + ' file(s).');
+  if (files.length > freeSlots.length) alert('Only ' + freeSlots.length + ' free slot(s) on ' + uploadDate + ' — uploading the first ' + freeSlots.length + ' file(s).');
   for (let i = 0; i < take.length; i++) {
-    await uploadToSlot(freeSlots[i], take[i]);
+    await uploadToSlot(freeSlots[i], take[i], uploadDate);
   }
 }
 
@@ -1486,11 +1766,12 @@ function handleVideoFile(slot, input) {
   const file = input.files && input.files[0];
   if (!file) return;
   input.value = '';
-  uploadToSlot(slot, file);
+  uploadToSlot(slot, file, selectedVideoDate());
 }
 
-async function uploadToSlot(slot, file) {
+async function uploadToSlot(slot, file, uploadDate) {
   videoUploadBusy = true;
+  const date = uploadDate || getPakistanDateString();
   const statusEl = document.getElementById('vslotStatus' + slot);
   const errEl = document.getElementById('vslotErr' + slot);
   if (errEl) errEl.style.display = 'none';
@@ -1518,7 +1799,6 @@ async function uploadToSlot(slot, file) {
 
     const durationSec = Math.round(duration);
     const sizeMB = +(file.size / 1048576).toFixed(1);
-    const date = getPakistanDateString();
     const contentType = file.type || 'video/mp4';
 
     // (1) Presign
@@ -1527,7 +1807,7 @@ async function uploadToSlot(slot, file) {
     if (userRole === 'admin') presignBody.vcId = currentVideoVcId();
     const presignRes = await fetch('/api/video/presign', { method: 'POST', headers: newAuthHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify(presignBody) });
     const presign = await presignRes.json().catch(() => ({}));
-    if (!presignRes.ok) return fail(presign.msg || 'Server refused the upload.');
+    if (!presignRes.ok) { showToast(presign.msg || 'Server refused the upload.', 'warn'); return fail(presign.msg || 'Server refused the upload.'); }
 
     // (2) Upload video to R2
     setStatus('Uploading to R2...');
@@ -1587,9 +1867,26 @@ function currentStoryVcId() {
   return vcId;
 }
 function updateStoryTehsils() { let tHtml = '<option value="">Select Tehsil</option>'; Object.keys(hierarchy[storyDistSelect.value] || {}).forEach(t => tHtml += `<option>${t}</option>`); document.getElementById('storyTehsilSelect').innerHTML = tHtml; document.getElementById('storyVcSelect').innerHTML = '<option value="">Select VC</option>'; }
-function updateStoryVCs() { let vHtml = '<option value="">Select VC</option>'; (hierarchy[storyDistSelect.value][storyTehsilSelect.value] || []).forEach(v => vHtml += `<option value="${v._id}" data-name="${v['Village Councils']}">${v['Village Councils']}</option>`); document.getElementById('storyVcSelect').innerHTML = vHtml; }
+function updateStoryVCs() { let vHtml = '<option value="">Select VC</option>'; (hierarchy[storyDistSelect.value][storyTehsilSelect.value] || []).forEach(v => vHtml += `<option value="${v._id}" data-name="${v['Village Councils']}">${v['Village Councils']}</option>`); document.getElementById('storyVcSelect').innerHTML = vHtml; loadStoryUsage(); }
 function updateVideoTehsils() { let tHtml = '<option value="">Select Tehsil</option>'; Object.keys(hierarchy[videoDistSelect.value] || {}).forEach(t => tHtml += `<option>${t}</option>`); document.getElementById('videoTehsilSelect').innerHTML = tHtml; document.getElementById('videoVcSelect').innerHTML = '<option value="">Select VC</option>'; }
 function updateVideoVCs() { let vHtml = '<option value="">Select VC</option>'; (hierarchy[videoDistSelect.value][videoTehsilSelect.value] || []).forEach(v => vHtml += `<option value="${v._id}" data-name="${v['Village Councils']}">${v['Village Councils']}</option>`); document.getElementById('videoVcSelect').innerHTML = vHtml; }
+
+// ---------- STORY VIDEO CAP: 4 per Village Council in total (permanent storage) ----------
+let storyUsedCount = 0;
+const STORY_VC_LIMIT = 4;
+async function loadStoryUsage() {
+  const pill = document.getElementById('storyUsagePill');
+  if (!pill) return;
+  const targetVc = currentStoryVcId();
+  if (!targetVc) { pill.innerText = `Story videos used: — / ${STORY_VC_LIMIT} (select a Village Council)`; return; }
+  try {
+    const res = await fetch('/api/story/usage' + (userRole === 'admin' ? '?vcId=' + targetVc : ''), { headers: newAuthHeaders() });
+    const d = await res.json();
+    storyUsedCount = Number(d.used) || 0;
+    const left = Math.max(0, (Number(d.limit) || STORY_VC_LIMIT) - storyUsedCount);
+    pill.innerText = `Story videos used: ${storyUsedCount} / ${Number(d.limit) || STORY_VC_LIMIT} for this VC · ${left} free`;
+  } catch (e) { pill.innerText = `Story videos used: ${storyUsedCount} / ${STORY_VC_LIMIT}`; }
+}
 
 async function pickStoryVideos(input) {
   const files = Array.from(input.files || []);
@@ -1597,14 +1894,24 @@ async function pickStoryVideos(input) {
   const msgEl = document.getElementById('storyMsg');
   const btn = document.getElementById('storySubmitBtn');
   if (!files.length) return;
-  if (userRole === 'admin' && !currentStoryVcId()) { msgEl.style.color = 'var(--red-soft)'; msgEl.innerText = '❌ Please select a Village Council first.'; return; }
+  if (userRole === 'admin' && !currentStoryVcId()) { msgEl.style.color = 'var(--red-soft)'; msgEl.innerText = '❌ Please select a Village Council first.'; showToast('Please select a Village Council first.', 'warn'); return; }
   msgEl.innerText = '';
-  if (files.length > 3) {
+  // Server is the source of truth for the used count — refresh before deciding
+  await loadStoryUsage();
+  const remaining = Math.max(0, STORY_VC_LIMIT - storyUsedCount);
+  if (remaining === 0) {
     msgEl.style.color = 'var(--gold-soft)';
-    msgEl.innerText = '⚠️ Maximum 3 videos per story — using the first 3.';
+    msgEl.innerText = `⚠️ Limit reached: ${STORY_VC_LIMIT} story videos per VC. Delete a previous story first (see "My Stories") to upload new ones.`;
+    showToast(`Limit reached: ${STORY_VC_LIMIT} story videos per VC. Delete a previous story first to upload new ones.`, 'warn');
+    return;
+  }
+  if (files.length > remaining) {
+    msgEl.style.color = 'var(--gold-soft)';
+    msgEl.innerText = `⚠️ Only ${remaining} of ${STORY_VC_LIMIT} story video slot(s) left for this VC — using the first ${remaining}.`;
+    showToast(`Only ${remaining} story video slot(s) left for this VC — using the first ${remaining}.`, 'warn');
   }
   storyVideosReady = [];
-  const take = files.slice(0, 3);
+  const take = files.slice(0, remaining);
   btn.disabled = true;
   for (let i = 0; i < take.length; i++) {
     try {
@@ -1688,7 +1995,7 @@ async function submitStory() {
   msgEl.style.color = 'var(--red-soft)';
   if (!title) { msgEl.innerText = '❌ Title is required.'; return; }
   if (userRole === 'admin' && !currentStoryVcId()) { msgEl.innerText = '❌ Please select a Village Council first.'; return; }
-  if (!storyVideosReady.length) { msgEl.innerText = '❌ Please choose at least one video for the story (max 3).'; return; }
+  if (!storyVideosReady.length) { msgEl.innerText = '❌ Please choose at least one video for the story (max 4 per VC).'; return; }
   msgEl.style.color = 'var(--text-soft)';
   msgEl.innerText = 'Submitting story for review…';
   try {
@@ -1696,12 +2003,21 @@ async function submitStory() {
     if (userRole === 'admin') storyBody.vcId = currentStoryVcId();
     const res = await fetch('/api/stories', { method: 'POST', headers: newAuthHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify(storyBody) });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) { msgEl.style.color = 'var(--red-soft)'; msgEl.innerText = '❌ ' + (data.msg || 'Could not submit the story.'); return; }
+    if (!res.ok) {
+      msgEl.style.color = 'var(--red-soft)';
+      msgEl.innerText = '❌ ' + (data.msg || 'Could not submit the story.');
+      showToast(data.msg || 'Could not submit the story.', data.msg && data.msg.includes('Limit') ? 'warn' : 'err');
+      loadStoryUsage();
+      return;
+    }
     msgEl.style.color = 'var(--green-glow)';
     msgEl.innerText = '✅ ' + (data.msg || 'Story submitted for review!');
+    showToast(data.msg || 'Story submitted!', 'ok');
     document.getElementById('storyTitle').value = '';
     document.getElementById('storyDesc').value = '';
     storyVideosReady = [];
+    storyUsedCount = Number(data.used) || storyUsedCount;
+    loadStoryUsage();
     loadMyStories();
   } catch (e) {
     msgEl.style.color = 'var(--red-soft)';
@@ -1711,6 +2027,7 @@ async function submitStory() {
 
 async function loadMyStories() {
   const listEl = document.getElementById('myStoriesList');
+  if (!listEl) return; // admin: the card is replaced by a note (admin uses Story Approvals instead)
   listEl.innerHTML = '<p style="color:var(--text-soft);font-size:13px;">Loading your stories…</p>';
   try {
     const res = await fetch('/api/stories/mine', { headers: newAuthHeaders() });
@@ -1720,11 +2037,20 @@ async function loadMyStories() {
       listEl.innerHTML = '<p style="color:var(--text-soft);font-size:13px;">You have not submitted any stories yet.</p>';
       return;
     }
+    resetDashVideos();
     listEl.innerHTML = stories.map(s => {
       const when = s.submittedAt ? new Date(s.submittedAt).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : '';
       const vCount = (Array.isArray(s.videos) ? s.videos.length : 0) + (Array.isArray(s.photos) ? s.photos.length : 0);
       const mediaLabel = vCount ? ` · ${vCount} video${vCount === 1 ? '' : 's'}` : '';
-      return `<div class="story-item"><div style="min-width:0;"><h4>${escapeHtml(s.title)}</h4><div class="meta">Submitted ${when}${mediaLabel}</div></div><div style="display:flex;align-items:center;gap:8px;">${storyStatusChip(s.status)}<button class="btn btn-red" style="width:auto;padding:7px 12px;font-size:11px;" onclick="deleteMyStory('${s._id}')">🗑 Delete</button></div></div>`;
+      const thumbs = (Array.isArray(s.videos) ? s.videos : []).map(v => miniVideoHtml(v, { title: 'My story: ' + (s.title || '') })).join('');
+      const photos = (Array.isArray(s.photos) ? s.photos : []).map(p => `<div class="mini-video" onclick="openImgModal('${(p && p.url) || p}')">${(p && p.url) ? `<img src="${p.url}" alt="" loading="lazy">` : ''}<div class="play"><span>🖼</span></div></div>`).join('');
+      return `<div class="story-item" style="flex-direction:column;align-items:stretch;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div style="min-width:0;"><h4>${escapeHtml(s.title)}</h4><div class="meta">Submitted ${when}${mediaLabel}</div></div>
+          <div style="display:flex;align-items:center;gap:8px;">${storyStatusChip(s.status)}<button class="btn btn-red" style="width:auto;padding:7px 12px;font-size:11px;" onclick="deleteMyStory('${s._id}')">🗑 Delete</button></div>
+        </div>
+        ${(thumbs || photos) ? `<div class="thumb-row">${thumbs}${photos}</div>` : ''}
+      </div>`;
     }).join('');
   } catch (e) {
     listEl.innerHTML = '<p style="color:var(--red-soft);font-size:13px;">Could not load your stories.</p>';
@@ -1790,11 +2116,13 @@ function renderApprovalList() {
     listEl.innerHTML = '<p style="color:var(--text-soft);font-size:13px;">No stories match the current filters.</p>';
     return;
   }
+  resetDashVideos();
   listEl.innerHTML = filtered.map(s => {
     const when = s.submittedAt ? new Date(s.submittedAt).toLocaleString('en-US', { year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
     const reviewed = s.reviewedAt ? ` &nbsp;·&nbsp; Reviewed: ${new Date(s.reviewedAt).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}` : '';
     const photos = (Array.isArray(s.photos) ? s.photos : []).map(p => `<img src="${(p && p.url) || p}" alt="Story photo" onclick="openImgModal(this.src)">`).join('');
-    const storyVideos = (Array.isArray(s.videos) ? s.videos : []).map(v => `<video src="${v.url}"${v.thumbUrl ? ` poster="${v.thumbUrl}"` : ''} controls preload="metadata" playsinline style="width:100%;aspect-ratio:16/9;border-radius:10px;background:#000;"></video>`).join('');
+    // Small thumbnails, 4 per row — click to play in the preview modal (keeps the approval list compact)
+    const storyVideos = (Array.isArray(s.videos) ? s.videos : []).map(v => miniVideoHtml(v, { title: s.title || 'Story video' })).join('');
     const vCount = (Array.isArray(s.videos) ? s.videos.length : 0) + (Array.isArray(s.photos) ? s.photos.length : 0);
     const officer = escapeHtml(s.officerName || s.username || 'Officer');
     const tehsil = s.tehsil ? ' / ' + escapeHtml(s.tehsil) : '';
@@ -1813,7 +2141,7 @@ function renderApprovalList() {
           ${storyStatusChip(s.status)}
         </div>
         <p style="font-size:13px;color:var(--text-soft);line-height:1.6;white-space:pre-wrap;">${escapeHtml(s.description || '')}</p>
-        ${storyVideos ? `<div class="approval-photos" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr));">${storyVideos}</div>` : ''}
+        ${storyVideos ? `<div class="thumb-row" style="margin-top:10px;">${storyVideos}</div>` : ''}
         ${photos ? `<div class="approval-photos">${photos}</div>` : ''}
         <div class="a-actions">${actionButtons.join('')}</div>
       </div>`;
@@ -1854,29 +2182,23 @@ async function deleteMyStory(id) {
     const res = await fetch(`/api/stories/${id}`, { method: 'DELETE', headers: newAuthHeaders() });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) return alert(data.msg || 'Failed to delete story.');
+    showToast('Story deleted. Its video slots are free again.', 'ok');
   } catch (e) { return alert('Failed to delete story.'); }
   loadMyStories();
+  loadStoryUsage();
 }
 
-// ---------- VIDEO ANALYTICS (officer: own VC · admin: global + VC search) ----------
+// ---------- VIDEO ANALYTICS (officer: own VC · admin: District → Tehsil → VC filters) ----------
 let videoChartInstance = null;
-let videoAnalyticsTimer = null;
 
 async function loadVideoAnalytics() {
   let url = '/api/stats/videos';
   if (userRole === 'admin') {
-    const searchName = (document.getElementById('va_vc_search').value || '').toLowerCase();
-    if (searchName) {
-      let foundVc = null;
-      for (const d in hierarchy) { for (const t in hierarchy[d]) { foundVc = hierarchy[d][t].find(v => v['Village Councils'].toLowerCase().includes(searchName)); if (foundVc) break; } if (foundVc) break; }
-      if (foundVc) url += '?vcId=' + foundVc._id;
-      else {
-        ['vstatTotalVcs', 'vstatCompliantToday', 'vstatCompliant6Days', 'vstatVideosToday'].forEach(id => { document.getElementById(id).innerText = '0'; });
-        if (videoChartInstance) videoChartInstance.destroy();
-        alert('No Village Council found with that name.');
-        return;
-      }
-    }
+    const qs = cascadeParams('va').toString();
+    if (qs) url += '?' + qs;
+    document.getElementById('videoAnalyticsScope').innerText = cascadeLabel('va');
+  } else {
+    document.getElementById('videoAnalyticsScope').innerText = (localStorage.getItem('vcName') || 'Your VC') + ' · your Village Council';
   }
   try {
     const res = await fetch(url, { headers: newAuthHeaders() });
@@ -1902,52 +2224,42 @@ async function loadVideoAnalytics() {
     });
   } catch (e) { /* silent */ }
 }
-(function setupVideoAnalyticsAutoRefresh() {
-  const el = document.getElementById('va_vc_search');
-  if (!el) return;
-  el.addEventListener('input', () => { if (videoAnalyticsTimer) clearTimeout(videoAnalyticsTimer); videoAnalyticsTimer = setTimeout(loadVideoAnalytics, 300); });
-})();
-
-// ---------- VIDEO MANAGEMENT (ADMIN) ----------
-function updateVMTehsils() {
-  const d = document.getElementById('vm_dist').value;
-  let tHtml = '<option value="">All Tehsils</option>';
-  Object.keys(hierarchy[d] || {}).forEach(t => tHtml += `<option>${t}</option>`);
-  document.getElementById('vm_tehsil').innerHTML = tHtml;
-}
-
+// ---------- VIDEO MANAGEMENT (admin: District → Tehsil → VC → Date · officer: own VC + date) ----------
 async function loadVideoManage() {
   const listEl = document.getElementById('videoManageList');
-  listEl.innerHTML = '<p style="color:var(--text-soft);font-size:13px;">Loading videos…</p>';
-  const d = document.getElementById('vm_dist').value;
-  const t = document.getElementById('vm_tehsil').value;
   const date = document.getElementById('vm_date').value;
-  const params = new URLSearchParams();
-  if (d) params.append('district', d);
-  if (t) params.append('tehsil', t);
-  if (date) params.append('date', date);
+  let url = '';
+  if (userRole === 'admin') {
+    const p = cascadeParams('vm');
+    if (!p.toString()) { listEl.innerHTML = '<p style="color:var(--text-soft);font-size:13px;">Select at least a District (or a Village Council) and click Load Videos.</p>'; return; }
+    if (date) p.set('date', date);
+    url = '/api/videos/all?' + p.toString();
+  } else {
+    url = `/api/videos/vc/${vcId}`;
+  }
+  listEl.innerHTML = '<p style="color:var(--text-soft);font-size:13px;">Loading videos…</p>';
   try {
-    const res = await fetch('/api/videos/all?' + params.toString(), { headers: newAuthHeaders() });
+    const res = await fetch(url, { headers: newAuthHeaders() });
     if (!res.ok) { listEl.innerHTML = '<p style="color:var(--red-soft);font-size:13px;">Could not load videos.</p>'; return; }
-    const entries = await res.json();
-    if (!Array.isArray(entries) || entries.length === 0) { listEl.innerHTML = '<p style="color:var(--text-soft);font-size:13px;">No videos found for this selection.</p>'; return; }
-    let html = '';
+    let entries = await res.json();
+    if (!Array.isArray(entries)) entries = [];
+    if (date) entries = entries.filter(e => e.date === date);
+    if (userRole !== 'admin') {
+      entries = entries.map(e => Object.assign({}, e, { vcName: localStorage.getItem('vcName') || 'My VC', tehsil: localStorage.getItem('tehsil') || '', district: localStorage.getItem('district') || '' }));
+    }
+    const total = entries.reduce((n, e) => n + ((e.videos || []).length), 0);
+    if (entries.length === 0 || total === 0) { listEl.innerHTML = '<p style="color:var(--text-soft);font-size:13px;">No videos found for this selection.</p>'; return; }
+    resetDashVideos();
+    let html = `<p style="font-size:12px;color:var(--text-mute);margin-bottom:12px;">${entries.length} VC date(s) · ${total} video(s) · 4 per row</p>`;
     entries.forEach(e => {
       html += `<div style="border:1px solid var(--glass-border);border-radius:10px;margin-bottom:15px;padding:15px;background:rgba(0,0,0,0.2);">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-          <div><strong style="color:var(--gold-soft);">${escapeHtml(e.vcName || '')}</strong> <span style="color:var(--text-mute);font-size:12px;">· ${escapeHtml(e.tehsil || '')} · ${escapeHtml(e.district || '')} · ${e.date}</span></div>
-          <span class="count-pill">${e.videos.length} video(s)</span>
+          <div><strong style="color:var(--gold-soft);">${escapeHtml(e.vcName || '')}</strong> <span style="color:var(--text-mute);font-size:12px;">· ${escapeHtml(e.tehsil || '')} · ${escapeHtml(e.district || '')} · ${escapeHtml(e.date || '')}</span></div>
+          <span class="count-pill">${(e.videos || []).length} video(s)</span>
         </div>
-        <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:12px;">`;
-      e.videos.forEach(v => {
-        html += `<div style="width:200px;">
-          <img src="${v.thumbUrl || ''}" alt="thumb" onclick="playVideo('${v.url}')" style="width:200px;height:112px;object-fit:cover;border-radius:8px;border:1px solid var(--glass-border);cursor:pointer;background:#000;" onerror="this.style.background='#0a2a1e';this.removeAttribute('src');">
-          <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">
-            <span class="vbadge">⏱ ${fmtDuration(v.durationSec)}</span>
-            <span class="vbadge gold">💾 ${Number(v.sizeMB || 0).toFixed(1)} MB</span>
-          </div>
-          <button class="btn btn-red" style="width:auto;padding:6px 12px;font-size:11px;margin-top:6px;" onclick="deleteVideo('${v._id}','manage')">🗑 Delete</button>
-        </div>`;
+        <div class="thumb-row">`;
+      (e.videos || []).forEach(v => {
+        html += miniVideoHtml(v, { title: `${e.vcName || 'VC'} · ${e.date} · slot ${v.slot} · ${Number(v.sizeMB || 0).toFixed(1)} MB`, onDelete: `deleteVideo('${v._id}','manage')` });
       });
       html += `</div></div>`;
     });

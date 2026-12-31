@@ -109,7 +109,9 @@ const Story = mongoose.model('Story', new mongoose.Schema({
 }));
 
 const VIDEO_LIMITS = { maxPerDay: 4, maxDurationSec: 120, maxSizeMB: 20 };
-const STORY_VIDEO_LIMITS = { maxCount: 3, maxDurationSec: 120, maxSizeMB: 20 };
+// Story videos: up to 4 inside ONE story, and 4 in TOTAL per Village Council (permanent storage)
+const STORY_VIDEO_LIMITS = { maxCount: 4, maxDurationSec: 120, maxSizeMB: 20 };
+const STORY_VC_MAX_VIDEOS = 4;
 
 // Admin acts on behalf of a VC (vcId in request body); officers always act on their own VC
 function resolveTargetVc(req) {
@@ -388,49 +390,46 @@ app.get('/api/users/csv', auth, async (req, res) => {
   } catch(e) { res.status(500).json({ msg: 'Failed' }); }
 });
 
-// --- ANALYTICS ROUTE (Date-wise Split & VC Filter) ---
+// --- ANALYTICS ROUTE (Date-wise Split · District / Tehsil / VC filters) ---
+function fmtDateLabel(d) { return new Date(d + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }); }
+
 app.get('/api/stats/compliance', auth, async (req, res) => {
   try {
     const today = getPakistanDateString();
     const recentDates = getRecentPakistanDates(6);
-    const targetVcId = req.query.vcId; // Check if admin is filtering by VC
-
-    // DEBUG LOG — shows what's happening
-    console.log(`📊 Analytics request:`);
-    console.log(`   User role: ${req.user.role}`);
-    console.log(`   User ID: ${req.user.id}`);
-    console.log(`   targetVcId (from search): ${targetVcId || 'NONE (global view)'}`);
+    // Officers always see their own VC; admins may filter by vcId, district or tehsil
+    const targetVcId = req.user.role === 'admin' ? (req.query.vcId || null) : null;
+    let scopeVcIds = null;
+    if (req.user.role === 'admin' && !targetVcId && (req.query.district || req.query.tehsil)) {
+      const vm = {};
+      if (req.query.district) vm.District = req.query.district;
+      if (req.query.tehsil) vm.Tehsil = req.query.tehsil;
+      scopeVcIds = (await Village.find(vm).distinct('_id')).map(String);
+    }
+    const scoped = (q) => scopeVcIds ? Object.assign(q, { vcId: { $in: scopeVcIds } }) : q;
 
     let totalVcs, uploadedTodayCount, uploaded6DaysCount;
     let chartLabels = [];
     let chartData = [];
 
-    // If a specific VC is requested (by Admin search or Officer login)
+    // One specific VC (admin filter)
     if (targetVcId) {
       totalVcs = 1;
       uploadedTodayCount = await DateEntry.countDocuments({ vcId: targetVcId, date: today, 'pairs.3': { $exists: true } }) > 0 ? 1 : 0;
       uploaded6DaysCount = await DateEntry.countDocuments({ vcId: targetVcId, date: { $in: recentDates }, 'pairs.3': { $exists: true } }) > 0 ? 1 : 0;
-      
-      const village = await Village.findById(targetVcId);
-      const vcName = village ? village['Village Councils'] : 'Selected VC';
-      
       for (const d of recentDates) {
-        const formattedDate = new Date(d+'T00:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
-        chartLabels.push(formattedDate);
+        chartLabels.push(fmtDateLabel(d));
         const entry = await DateEntry.findOne({ vcId: targetVcId, date: d });
-        const pairs = entry ? entry.pairs.length : 0;
-        chartData.push(Math.round((pairs / 4) * 100));
+        chartData.push(Math.round(((entry ? entry.pairs.length : 0) / 4) * 100));
       }
     } else if (req.user.role === 'admin') {
-      // GLOBAL ADMIN VIEW (No VC selected)
-      totalVcs = await Village.countDocuments();
-      uploadedTodayCount = await DateEntry.countDocuments({ date: today, 'pairs.3': { $exists: true } });
-      uploaded6DaysCount = (await DateEntry.find({ date: { $in: recentDates }, 'pairs.3': { $exists: true } }).distinct('vcId')).length;
-      
+      // ADMIN VIEW — global, or scoped to a district / tehsil
+      totalVcs = scopeVcIds ? scopeVcIds.length : await Village.countDocuments();
+      uploadedTodayCount = await DateEntry.countDocuments(scoped({ date: today, 'pairs.3': { $exists: true } }));
+      uploaded6DaysCount = (await DateEntry.find(scoped({ date: { $in: recentDates }, 'pairs.3': { $exists: true } })).distinct('vcId')).length;
       for (const d of recentDates) {
-        const formattedDate = new Date(d+'T00:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
-        chartLabels.push(formattedDate);
-        const compliantCount = await DateEntry.countDocuments({ date: d, 'pairs.3': { $exists: true } });
+        chartLabels.push(fmtDateLabel(d));
+        const compliantCount = await DateEntry.countDocuments(scoped({ date: d, 'pairs.3': { $exists: true } }));
         chartData.push(totalVcs > 0 ? Math.round((compliantCount / totalVcs) * 100) : 0);
       }
     } else {
@@ -568,17 +567,42 @@ app.post('/api/upload', auth, (req, res, next) => {
   } catch (err) { res.status(500).json({ msg: 'Upload failed' }); }
 });
 
+// Delete a whole upload day — admin for any VC, officer for their OWN VC (fix wrong uploads themselves)
 app.delete('/api/dateentry/:entryId', auth, async (req, res) => {
-  if (req.user.role !== 'admin') return res.status(403).json({ msg: 'Admin only.' });
   try {
     const entry = await DateEntry.findById(req.params.entryId);
     if (!entry) return res.status(404).json({ msg: 'Not found' });
+    if (req.user.role !== 'admin' && String(entry.vcId || '') !== String(req.user.vcId || '')) {
+      return res.status(403).json({ msg: 'You can only delete your own Village Council uploads.' });
+    }
     for (const pair of entry.pairs) {
       await cloudinary.uploader.destroy(pair.before.cloudinaryId);
       await cloudinary.uploader.destroy(pair.after.cloudinaryId);
     }
     await DateEntry.findByIdAndDelete(entry._id);
     res.json({ msg: 'Date deleted successfully' });
+  } catch (err) { res.status(500).json({ msg: 'Failed' }); }
+});
+
+// Delete ONE before/after pair — admin for any VC, officer for their OWN VC (slot becomes free again)
+app.delete('/api/dateentry/:entryId/pair/:slot', auth, async (req, res) => {
+  try {
+    const entry = await DateEntry.findById(req.params.entryId);
+    if (!entry) return res.status(404).json({ msg: 'Not found' });
+    if (req.user.role !== 'admin' && String(entry.vcId || '') !== String(req.user.vcId || '')) {
+      return res.status(403).json({ msg: 'You can only delete your own Village Council uploads.' });
+    }
+    const slot = parseInt(req.params.slot, 10);
+    const pair = entry.pairs.find(p => Number(p.slot) === slot);
+    if (!pair) return res.status(404).json({ msg: 'Pair not found' });
+    try {
+      await cloudinary.uploader.destroy(pair.before.cloudinaryId);
+      await cloudinary.uploader.destroy(pair.after.cloudinaryId);
+    } catch (e) { console.error('Cloudinary delete error:', e.message); }
+    entry.pairs = entry.pairs.filter(p => Number(p.slot) !== slot);
+    if (entry.pairs.length === 0) await DateEntry.findByIdAndDelete(entry._id);
+    else await entry.save();
+    res.json({ msg: 'Pair deleted successfully' });
   } catch (err) { res.status(500).json({ msg: 'Failed' }); }
 });
 
@@ -1049,6 +1073,49 @@ app.get('/api/cloudinary/usage', auth, async (req, res) => {
   }
 });
 
+// --- CLOUDFLARE R2 STORAGE REPORT (Admin Only) ---
+// Real position of video storage: Gallery videos (6-day rolling window) + Success Story videos (permanent).
+// Sizes come from the metadata saved at upload time (thumbnails add roughly 15 KB each, not counted).
+app.get('/api/storage/r2', auth, async (req, res) => {
+  if (req.user.role !== 'admin') return res.status(403).json({ msg: 'Admin only' });
+  try {
+    const villages = await Village.find();
+    const vmap = {};
+    villages.forEach(v => { vmap[String(v._id)] = v.District || 'Unknown'; });
+
+    const tally = (items) => {
+      const byDistrict = {};
+      let count = 0, sizeMB = 0;
+      items.forEach(it => {
+        const d = vmap[String(it.vcId)] || 'Unknown';
+        if (!byDistrict[d]) byDistrict[d] = { district: d, count: 0, sizeMB: 0 };
+        byDistrict[d].count += it.n;
+        byDistrict[d].sizeMB += it.sizeMB;
+        count += it.n;
+        sizeMB += it.sizeMB;
+      });
+      return { count, sizeMB: Math.round(sizeMB * 10) / 10, byDistrict: Object.values(byDistrict).sort((a, b) => b.sizeMB - a.sizeMB) };
+    };
+
+    const videoEntries = await VideoEntry.find();
+    const videoItems = videoEntries.map(e => ({
+      vcId: e.vcId, n: e.videos.length,
+      sizeMB: e.videos.reduce((s, v) => s + (Number(v.sizeMB) || 0), 0)
+    }));
+    const stories = await Story.find();
+    const storyItems = stories.map(s => ({
+      vcId: s.vcId, n: (s.videos || []).length,
+      sizeMB: (s.videos || []).reduce((t, v) => t + (Number(v.sizeMB) || 0), 0)
+    }));
+
+    res.json({
+      freeTierGB: 10, // Cloudflare R2 free tier: 10 GB-month storage (reference only)
+      videos: Object.assign(tally(videoItems), { entries: videoEntries.length, days: 6 }),
+      stories: Object.assign(tally(storyItems), { stories: stories.length })
+    });
+  } catch (e) { res.status(500).json({ msg: 'Failed to read R2 storage report' }); }
+});
+
 // ============================================================
 // --- VIDEO GALLERY ROUTES (Cloudflare R2 Presigned Uploads) ---
 // ============================================================
@@ -1064,9 +1131,19 @@ app.post('/api/video/presign', auth, async (req, res) => {
     if (durationSec > VIDEO_LIMITS.maxDurationSec) return res.status(400).json({ msg: `Video is too long. Maximum 120 seconds (2 minutes).` });
     if (sizeMB > VIDEO_LIMITS.maxSizeMB) return res.status(400).json({ msg: `Video is too large. Maximum ${VIDEO_LIMITS.maxSizeMB}MB after compression.` });
 
+    // Same date rule as images: only the current + last 5 working days (PKT, Sundays skipped)
+    const recentValidDates = getRecentPakistanDates(6);
+    if (!recentValidDates.includes(date)) {
+      return res.status(400).json({ msg: 'Invalid date. You can only upload for the current or last 5 working days (Sundays skipped).' });
+    }
+
     const entry = await VideoEntry.findOne({ vcId: targetVcId, date });
     if (entry && entry.videos.length >= VIDEO_LIMITS.maxPerDay) {
       return res.status(400).json({ msg: 'Daily limit reached (4 videos per day).' });
+    }
+    // A VC can have at most 6 video days (one entry per working day) in the rolling window
+    if (!entry && (await VideoEntry.countDocuments({ vcId: targetVcId, date: { $in: recentValidDates } })) >= 6) {
+      return res.status(400).json({ msg: 'Your 6 days are complete. Wait for next day.' });
     }
 
     const slot = entry ? Math.max(...entry.videos.map(v => v.slot)) + 1 : 1;
@@ -1092,6 +1169,7 @@ app.post('/api/video/confirm', auth, async (req, res) => {
     const { date, key, publicUrl, thumbKey, thumbUrl, sizeMB, durationSec } = req.body;
     const targetVcId = resolveTargetVc(req);
     if (!targetVcId || !date || !key || !publicUrl) return res.status(400).json({ msg: 'Missing fields' });
+    if (!getRecentPakistanDates(6).includes(date)) return res.status(400).json({ msg: 'Invalid date (outside the 6 working days).' });
 
     let entry = await VideoEntry.findOne({ vcId: targetVcId, date });
     if (!entry) entry = await VideoEntry.create({ vcId: targetVcId, date, videos: [] });
@@ -1104,14 +1182,14 @@ app.post('/api/video/confirm', auth, async (req, res) => {
   } catch (e) { res.status(500).json({ msg: e.message }); }
 });
 
-// Officer deletes own video (own VC, upload day only) · Admin can delete any video
+// Officer deletes own video (own VC, any day inside the 6-working-day window) · Admin can delete any video
 app.delete('/api/video/:videoId', auth, async (req, res) => {
   try {
     const entry = await VideoEntry.findOne({ 'videos._id': req.params.videoId });
     if (!entry) return res.status(404).json({ msg: 'Not found' });
     if (req.user.role !== 'admin') {
       if (String(entry.vcId || '') !== String(req.user.vcId || '')) return res.status(403).json({ msg: 'Not your VC' });
-      if (entry.date !== getPakistanDateString()) return res.status(403).json({ msg: 'Videos can only be deleted on the day they are uploaded' });
+      if (!getRecentPakistanDates(6).includes(entry.date)) return res.status(403).json({ msg: 'This video is outside the 6-day window and cannot be deleted' });
     }
     const vid = entry.videos.id(req.params.videoId);
     if (!vid) return res.status(404).json({ msg: 'Not found' });
@@ -1166,6 +1244,7 @@ app.get('/api/videos/all', auth, async (req, res) => {
     const vcMatch = {};
     if (req.query.district) vcMatch.District = req.query.district;
     if (req.query.tehsil) vcMatch.Tehsil = req.query.tehsil;
+    if (req.query.vcId && mongoose.Types.ObjectId.isValid(String(req.query.vcId))) vcMatch._id = req.query.vcId;
     const villages = await Village.find(vcMatch).sort({ District: 1, Tehsil: 1, 'Village Councils': 1 });
     const vmap = {};
     villages.forEach(v => vmap[v._id] = { district: v.District, tehsil: v.Tehsil, vcName: v['Village Councils'] });
@@ -1179,12 +1258,22 @@ app.get('/api/videos/all', auth, async (req, res) => {
   } catch (e) { res.status(500).json({ msg: e.message }); }
 });
 
-// --- VIDEO COMPLIANCE ANALYTICS (a VC is compliant with 4 videos/day) ---
+// --- VIDEO COMPLIANCE ANALYTICS (a VC is compliant with 4 videos/day · District / Tehsil / VC filters) ---
 app.get('/api/stats/videos', auth, async (req, res) => {
   try {
     const today = getPakistanDateString();
     const recentDates = getRecentPakistanDates(6);
-    const scopedVcId = req.query.vcId || (req.user.role !== 'admin' ? req.user.vcId : null);
+    // Officers always see their own VC; admins may filter by vcId, district or tehsil
+    const scopedVcId = req.user.role === 'admin' ? (req.query.vcId || null) : req.user.vcId;
+    let scopeVcIds = null;
+    if (req.user.role === 'admin' && !scopedVcId && (req.query.district || req.query.tehsil)) {
+      const vm = {};
+      if (req.query.district) vm.District = req.query.district;
+      if (req.query.tehsil) vm.Tehsil = req.query.tehsil;
+      scopeVcIds = (await Village.find(vm).distinct('_id')).map(String);
+    }
+    const scoped = (q) => scopeVcIds ? Object.assign(q, { vcId: { $in: scopeVcIds } }) : q;
+
     let totalVcs, uploadedTodayCount, uploaded6DaysCount, videosTodayCount = 0;
     let chartLabels = [], chartData = [];
 
@@ -1193,21 +1282,21 @@ app.get('/api/stats/videos', auth, async (req, res) => {
       uploadedTodayCount = (await VideoEntry.countDocuments({ vcId: scopedVcId, date: today, 'videos.3': { $exists: true } })) > 0 ? 1 : 0;
       uploaded6DaysCount = (await VideoEntry.find({ vcId: scopedVcId, date: { $in: recentDates }, 'videos.3': { $exists: true } }).distinct('vcId')).length > 0 ? 1 : 0;
       for (const d of recentDates) {
-        chartLabels.push(new Date(d + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }));
+        chartLabels.push(fmtDateLabel(d));
         const entry = await VideoEntry.findOne({ vcId: scopedVcId, date: d });
         const vids = entry ? entry.videos.length : 0;
         if (d === today) videosTodayCount = vids;
         chartData.push(Math.round((vids / 4) * 100));
       }
     } else {
-      totalVcs = await Village.countDocuments();
-      uploadedTodayCount = await VideoEntry.countDocuments({ date: today, 'videos.3': { $exists: true } });
-      uploaded6DaysCount = (await VideoEntry.find({ date: { $in: recentDates }, 'videos.3': { $exists: true } }).distinct('vcId')).length;
-      const todaysEntries = await VideoEntry.find({ date: today });
+      totalVcs = scopeVcIds ? scopeVcIds.length : await Village.countDocuments();
+      uploadedTodayCount = await VideoEntry.countDocuments(scoped({ date: today, 'videos.3': { $exists: true } }));
+      uploaded6DaysCount = (await VideoEntry.find(scoped({ date: { $in: recentDates }, 'videos.3': { $exists: true } })).distinct('vcId')).length;
+      const todaysEntries = await VideoEntry.find(scoped({ date: today }));
       todaysEntries.forEach(e => videosTodayCount += e.videos.length);
       for (const d of recentDates) {
-        chartLabels.push(new Date(d + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }));
-        const compliantCount = await VideoEntry.countDocuments({ date: d, 'videos.3': { $exists: true } });
+        chartLabels.push(fmtDateLabel(d));
+        const compliantCount = await VideoEntry.countDocuments(scoped({ date: d, 'videos.3': { $exists: true } }));
         chartData.push(totalVcs > 0 ? Math.round((compliantCount / totalVcs) * 100) : 0);
       }
     }
@@ -1295,8 +1384,27 @@ app.get('/api/download/videos/zip/overall', auth, async (req, res) => {
 // --- SUCCESS STORY ROUTES (Permanent + Admin Approval) ---
 // ============================================================
 
+// Total story videos a VC already has stored (all stories, permanent)
+async function countStoryVideosForVc(targetVcId) {
+  const stories = await Story.find({ vcId: targetVcId }).select('videos');
+  let used = 0;
+  stories.forEach(s => { used += (Array.isArray(s.videos) ? s.videos.length : 0); });
+  return used;
+}
+
+// Live usage for the upload panel: { used, limit } — admin passes ?vcId=, officers get their own VC
+app.get('/api/story/usage', auth, async (req, res) => {
+  try {
+    const targetVcId = req.user.role === 'admin'
+      ? ((req.query.vcId && mongoose.Types.ObjectId.isValid(String(req.query.vcId))) ? String(req.query.vcId) : null)
+      : req.user.vcId;
+    if (!targetVcId) return res.json({ used: 0, limit: STORY_VC_MAX_VIDEOS });
+    res.json({ used: await countStoryVideosForVc(targetVcId), limit: STORY_VC_MAX_VIDEOS });
+  } catch (e) { res.status(500).json({ msg: e.message }); }
+});
+
 // Step 1 for stories: officer asks permission -> server validates -> returns 2 signed URLs
-// Story videos are PERMANENT (no 6-day cleanup) and have no daily limit, max 3 per story
+// Story videos are PERMANENT (no 6-day cleanup). Max 4 per story and 4 IN TOTAL per Village Council.
 app.post('/api/story/presign', auth, async (req, res) => {
   try {
     if (!['officer', 'admin'].includes(req.user.role)) return res.status(403).json({ msg: 'Not allowed' });
@@ -1306,6 +1414,11 @@ app.post('/api/story/presign', auth, async (req, res) => {
     if (!targetVcId) return res.status(400).json({ msg: 'Admin: select a Village Council first. Officer: your account has no VC assigned.' });
     if (durationSec > STORY_VIDEO_LIMITS.maxDurationSec) return res.status(400).json({ msg: 'Video is too long. Maximum 120 seconds (2 minutes).' });
     if (sizeMB > STORY_VIDEO_LIMITS.maxSizeMB) return res.status(400).json({ msg: `Video is too large. Maximum ${STORY_VIDEO_LIMITS.maxSizeMB}MB.` });
+
+    const usedCount = await countStoryVideosForVc(targetVcId);
+    if (usedCount >= STORY_VC_MAX_VIDEOS) {
+      return res.status(400).json({ msg: `Limit reached: ${STORY_VC_MAX_VIDEOS} story videos per VC. Delete a previous story first to upload new ones.` });
+    }
 
     const safeName = String(fileName).replace(/[^a-zA-Z0-9._-]/g, '_');
     const stamp = Date.now();
@@ -1323,13 +1436,34 @@ app.post('/api/story/presign', auth, async (req, res) => {
   } catch (e) { res.status(500).json({ msg: e.message }); }
 });
 
-// Officer submits a story (videos are already uploaded to R2 via /api/story/presign, max 3)
+// Officer / admin submits a story (videos are already uploaded to R2 via /api/story/presign)
+// Enforced: max 4 videos per story AND max 4 story videos in total per Village Council
 app.post('/api/stories', auth, async (req, res) => {
   try {
     if (!['officer', 'admin'].includes(req.user.role)) return res.status(403).json({ msg: 'Not allowed' });
     const { title, description, videos } = req.body;
     if (!title || !String(title).trim()) return res.status(400).json({ msg: 'Title is required' });
-    const videoList = Array.isArray(videos) ? videos.slice(0, STORY_VIDEO_LIMITS.maxCount) : [];
+    const targetVcId = resolveTargetVc(req);
+    if (!targetVcId) return res.status(400).json({ msg: 'Admin: select a Village Council first. Officer: your account has no VC assigned.' });
+
+    const usedCount = await countStoryVideosForVc(targetVcId);
+    const remaining = STORY_VC_MAX_VIDEOS - usedCount;
+    if (remaining <= 0) {
+      // Nothing saved yet — remove the freshly uploaded R2 objects so they do not become orphans
+      for (const v of (Array.isArray(videos) ? videos : [])) {
+        try { if (v && v.key) await s3.send(new DeleteObjectCommand({ Bucket: process.env.R2_BUCKET_NAME, Key: String(v.key) })); } catch (e) {}
+        try { if (v && v.thumbKey) await s3.send(new DeleteObjectCommand({ Bucket: process.env.R2_BUCKET_NAME, Key: String(v.thumbKey) })); } catch (e) {}
+      }
+      return res.status(400).json({ msg: `Limit reached: ${STORY_VC_MAX_VIDEOS} story videos per VC. Delete a previous story first to upload new ones.` });
+    }
+    const maxForThisStory = Math.min(STORY_VIDEO_LIMITS.maxCount, remaining);
+    const incoming = Array.isArray(videos) ? videos : [];
+    const videoList = incoming.slice(0, maxForThisStory);
+    // Surplus files (beyond the per-VC cap) are removed from R2 so they never become orphans
+    for (const v of incoming.slice(maxForThisStory)) {
+      try { if (v && v.key) await s3.send(new DeleteObjectCommand({ Bucket: process.env.R2_BUCKET_NAME, Key: String(v.key) })); } catch (e) {}
+      try { if (v && v.thumbKey) await s3.send(new DeleteObjectCommand({ Bucket: process.env.R2_BUCKET_NAME, Key: String(v.thumbKey) })); } catch (e) {}
+    }
     const cleaned = videoList.map(v => ({
       key: String((v && v.key) || ''),
       url: String((v && (v.publicUrl || v.url)) || ''),
@@ -1338,9 +1472,8 @@ app.post('/api/stories', auth, async (req, res) => {
       sizeMB: Number(v && v.sizeMB) || 0,
       durationSec: Number(v && v.durationSec) || 0
     })).filter(v => v.key && v.url);
+    if (cleaned.length === 0) return res.status(400).json({ msg: 'Please choose at least one video for the story.' });
 
-    const targetVcId = resolveTargetVc(req);
-    if (!targetVcId) return res.status(400).json({ msg: 'Admin: select a Village Council first. Officer: your account has no VC assigned.' });
     const village = await Village.findById(targetVcId);
     if (!village) return res.status(400).json({ msg: 'Village Council not found' });
     const isAdmin = req.user.role === 'admin';
@@ -1358,7 +1491,11 @@ app.post('/api/stories', auth, async (req, res) => {
       reviewedAt: isAdmin ? new Date() : undefined,
       reviewedBy: isAdmin ? String(req.user.id || '') : undefined
     });
-    res.json({ msg: isAdmin ? 'Story published immediately (admin).' : 'Story submitted. Waiting for admin approval.', storyId: story._id });
+    const usedNow = usedCount + cleaned.length;
+    const note = cleaned.length < incoming.length
+      ? ` Only ${cleaned.length} video(s) were saved — this VC has ${usedNow}/${STORY_VC_MAX_VIDEOS} story video slots used.`
+      : '';
+    res.json({ msg: (isAdmin ? 'Story published immediately (admin).' : 'Story submitted. Waiting for admin approval.') + note, storyId: story._id, savedVideos: cleaned.length, used: usedNow, limit: STORY_VC_MAX_VIDEOS });
   } catch (e) { res.status(500).json({ msg: e.message }); }
 });
 
@@ -1368,7 +1505,7 @@ app.get('/api/stories/mine', auth, async (req, res) => {
   catch (e) { res.json([]); }
 });
 
-// Admin: all stories, optional status + district/tehsil filters (full approval management)
+// Admin: all stories, optional status + district/tehsil/vcId filters (full approval management)
 app.get('/api/stories/all', auth, async (req, res) => {
   try {
     if (req.user.role !== 'admin') return res.status(403).json({ msg: 'Admin only' });
@@ -1376,6 +1513,7 @@ app.get('/api/stories/all', auth, async (req, res) => {
     if (req.query.status && ['pending', 'approved', 'rejected'].includes(req.query.status)) filter.status = req.query.status;
     if (req.query.district) filter.district = req.query.district;
     if (req.query.tehsil) filter.tehsil = req.query.tehsil;
+    if (req.query.vcId && mongoose.Types.ObjectId.isValid(String(req.query.vcId))) filter.vcId = req.query.vcId;
     res.json(await Story.find(filter).sort({ submittedAt: -1 }).limit(200));
   } catch (e) { res.json([]); }
 });

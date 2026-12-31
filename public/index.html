@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="version" content="2026-10-22-v1">
+<meta name="version" content="2027-01-01-v6">
 <meta name="theme-color" content="#04130d">
 <title>Pak Saaf Media Gallery | LG&amp;RDD, KP</title>
 <link rel="manifest" href="/manifest.json">
@@ -62,8 +62,23 @@ body{
 .topbar-inner{
   max-width:1400px;margin:0 auto;
   padding:14px 24px;
-  display:flex;align-items:center;justify-content:space-between;
-  gap:16px;flex-wrap:wrap;
+  display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:16px;
+}
+.topbar-right{justify-self:end;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+@media (max-width:1100px){
+  .topbar-inner{grid-template-columns:1fr;justify-items:center;row-gap:10px}
+  .topbar-right{justify-self:center}
+}
+@media (max-width:780px){
+  .topbar-right{flex-direction:column;gap:8px}
+}
+/* The round "PAK SAAF O SHAFAAF KHYBER PAKHTUNKHWA" card sits in the CENTRE of the top header */
+.topbar-eyebrow{
+  justify-self:center;margin-bottom:0;white-space:nowrap;
+  font-size:12px;letter-spacing:1.8px;
+}
+@media (max-width:780px){
+  .topbar-eyebrow{font-size:10px;letter-spacing:1.1px;padding:7px 12px;max-width:100%;white-space:normal;text-align:center}
 }
 .brand{display:flex;align-items:center;gap:14px}
 .logo-img{
@@ -113,6 +128,7 @@ body{
   max-width:1400px;margin:0 auto;
   padding:34px 24px 24px;
   text-align:center;position:relative;
+  width:100%;min-width:0; /* flex item of body: never let the stat grid stretch the page on phones */
 }
 .hero-eyebrow{
   display:inline-flex;align-items:center;gap:10px;
@@ -139,15 +155,19 @@ body{
   50%{background-position:100% center}
 }
 .hero p{
-  font-size:clamp(15px,1.6vw,18px);
-  color:var(--text-soft);max-width:680px;margin:0 auto;
+  font-size:clamp(15px,1.5vw,17px);
+  color:var(--text-soft);max-width:880px;margin:0 auto;
   line-height:1.6;
 }
+/* Two lines exactly on desktop: the <br> splits after "activities"; on phones the text flows naturally */
+@media (max-width:900px){.hero-br{display:none}}
 .hero-stats{
   display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
-  gap:14px;max-width:880px;margin:32px auto 0;
+  grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:14px;max-width:1240px;margin:32px auto 0;
+  width:100%;min-width:0;
 }
+@media (max-width:560px){.hero-stats{grid-template-columns:repeat(2,1fr)}}
 .stat-card{
   background:var(--glass);
   backdrop-filter:blur(20px);
@@ -492,7 +512,7 @@ body{
   box-shadow:var(--shadow-soft);
 }
 .tab-btn{
-  flex:1;min-width:130px;
+  flex:1 1 0;min-width:0;
   padding:12px 20px;border-radius:11px;
   border:1px solid transparent;background:transparent;
   color:var(--text-soft);
@@ -500,6 +520,7 @@ body{
   cursor:pointer;
   display:inline-flex;align-items:center;justify-content:center;gap:8px;
   transition:all 0.25s ease;
+  white-space:nowrap; /* "⭐ Success Stories" must stay on ONE line */
 }
 .tab-btn:hover{color:var(--text-bright);background:rgba(255,255,255,0.06)}
 .tab-btn.active{
@@ -581,18 +602,37 @@ body{
   outline:none;display:block;
 }
 
-/* Success Stories tab (new) */
-.stories-grid{
-  display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));
-  gap:18px;
-}
-.story-videos{
-  display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
+/* Success Stories tab: each story is a full-width block; its videos are SMALL thumbnails, 4 per row (like the Videos tab) */
+.stories-list{display:flex;flex-direction:column;gap:16px}
+.story-video-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);
   gap:12px;margin:14px 0 4px;
 }
-.story-video{
-  width:100%;aspect-ratio:16/9;border-radius:12px;
-  background:#000;border:1px solid var(--glass-border);outline:none;
+@media (max-width:780px){.story-video-grid{grid-template-columns:repeat(2,1fr)}}
+.story-video-card{
+  position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;cursor:pointer;
+  background:linear-gradient(135deg,var(--bg-soft),#0a2a1e);
+  border:1px solid var(--glass-border);
+  transition:all 0.3s cubic-bezier(0.4,0,0.2,1);
+}
+.story-video-card:hover{
+  transform:translateY(-3px);
+  border-color:rgba(25,195,125,0.45);
+  box-shadow:0 10px 24px rgba(0,0,0,0.4);
+}
+.story-video-card .video-thumb{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:0.92}
+.story-video-card .video-play-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.story-video-card .video-play-icon{
+  width:40px;height:40px;border-radius:50%;
+  background:rgba(4,19,13,0.65);border:1px solid rgba(255,255,255,0.3);
+  display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;padding-left:3px;
+  transition:all 0.25s;
+}
+.story-video-card:hover .video-play-icon{background:var(--green-primary);border-color:var(--green-primary);color:#04130d;transform:scale(1.08)}
+.story-video-card .video-duration{
+  position:absolute;bottom:8px;right:8px;
+  background:rgba(4,19,13,0.85);border:1px solid var(--glass-border);
+  padding:3px 8px;border-radius:7px;font-size:11px;font-weight:700;color:var(--text-bright);
 }
 .story-card{
   background:var(--glass);
@@ -679,7 +719,7 @@ footer{
 @media (max-width:780px){
   .tabs-wrap{padding:14px 16px 0}
   .tab-btn{padding:10px 12px;font-size:13px;min-width:0}
-  .stories-grid{grid-template-columns:1fr}
+  .stories-list{gap:12px}
 }
 </style>
 </head>
@@ -695,7 +735,8 @@ footer{
         <span class="brand-sub">LG&amp;RDD · Khyber Pakhtunkhwa</span>
       </div>
     </div>
-    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+    <span class="hero-eyebrow topbar-eyebrow">PAK SAAF O SHAFAAF KHYBER PAKHTUNKHWA</span>
+    <div class="topbar-right">
       <span class="live-pill"><span class="live-dot"></span> LIVE</span>
       <a href="/login.html" class="btn btn-primary">🔐 Officer / Admin Login</a>
     </div>
@@ -704,9 +745,8 @@ footer{
 
 <!-- ===================== GLOBAL HERO (visible on every tab) ===================== -->
 <section class="hero">
-  <span class="hero-eyebrow">PAK SAAF O SHAFAAF KHYBER PAKHTUNKHWA</span>
   <h1>Pak Saaf Media Gallery</h1>
-  <p>Photos, videos &amp; success stories documenting cleanliness &amp; sanitation activities across all 38 districts and 3,633 Village Councils of Khyber Pakhtunkhwa.</p>
+  <p>Photos, videos &amp; success stories documenting cleanliness &amp; sanitation activities <br class="hero-br">across all 38 districts and 3,633 Village Councils of Khyber Pakhtunkhwa.</p>
 
   <div class="hero-stats">
     <div class="stat-card">
@@ -727,7 +767,15 @@ footer{
     </div>
     <div class="stat-card">
       <div class="stat-value">4 Pairs</div>
-      <div class="stat-label">Per VC / Day</div>
+      <div class="stat-label">Per VC / Day · 6 Days</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">4 Videos</div>
+      <div class="stat-label">Per VC / Day · 6 Days</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">4 Stories</div>
+      <div class="stat-label">Per VC · Overall</div>
     </div>
   </div>
 </section>
@@ -1272,8 +1320,9 @@ function openVideoModal(idx) {
   if (!item || !item.url) return;
   const player = document.getElementById('videoPlayer');
   player.src = item.url;
-  document.getElementById('videoModalTitle').innerText = 'Sanitation Video';
-  const parts = [formatTabDate(item.date)];
+  document.getElementById('videoModalTitle').innerText = item.title || 'Sanitation Video';
+  const parts = [];
+  if (item.date) parts.push(formatTabDate(String(item.date).slice(0, 10)));
   if (item.sizeMB !== undefined && item.sizeMB !== null && !isNaN(Number(item.sizeMB))) {
     parts.push(Number(item.sizeMB).toFixed(1) + ' MB');
   }
@@ -1313,7 +1362,7 @@ async function openVCStories(vcId, vcName) {
 }
 
 function renderStoriesInModal(stories) {
-  document.getElementById('modalMeta').innerText = 'Approved success stories';
+  document.getElementById('modalMeta').innerText = 'Approved success stories · click a thumbnail to play';
   const backBtn = `<button class="btn-back" onclick="openTehsil('${escapeHtml(currentTehsil)}')">← Back to Village Councils</button>`;
   if (stories.length === 0) {
     storyPhotosByCard = [];
@@ -1322,11 +1371,22 @@ function renderStoriesInModal(stories) {
   }
 
   storyPhotosByCard = [];
+  videoPlaybackList = []; // story videos reuse the shared video player modal
   const cards = stories.map(function(s) {
     const storyVids = (s.videos || []).filter(function(v) { return v && v.url; });
-    const videoPlayers = storyVids.map(function(v) {
-      const poster = v.thumbUrl ? ` poster="${v.thumbUrl}"` : '';
-      return `<video class="story-video" src="${v.url}"${poster} controls preload="metadata" playsinline></video>`;
+    // SMALL thumbnails, 4 per row — exactly like the Videos tab (one row of up to 4 videos per story / VC)
+    const videoCards = storyVids.map(function(v) {
+      const idx = videoPlaybackList.length;
+      videoPlaybackList.push({ url: v.url, date: s.submittedAt, sizeMB: v.sizeMB, title: s.title || 'Success Story' });
+      const durationChip = (v.durationSec !== undefined && v.durationSec !== null)
+        ? `<span class="video-duration">${formatDuration(v.durationSec)}</span>` : '';
+      return `
+        <div class="story-video-card" onclick="openVideoModal(${idx})">
+          <div class="video-thumb-fallback">🎬</div>
+          ${v.thumbUrl ? `<img class="video-thumb" src="${v.thumbUrl}" alt="Story video thumbnail" loading="lazy" onerror="this.remove()">` : ''}
+          <div class="video-play-overlay"><div class="video-play-icon">▶</div></div>
+          ${durationChip}
+        </div>`;
     }).join('');
     const photos = (s.photos || []).map(function(p) { return p && p.url; }).filter(Boolean);
     const cardIdx = storyPhotosByCard.length;
@@ -1338,21 +1398,21 @@ function renderStoriesInModal(stories) {
     if (s.submittedAt) metaBits.push('🗓️ ' + escapeHtml(formatTabDate(s.submittedAt)));
     if (s.officerName) metaBits.push('👤 ' + escapeHtml(s.officerName));
 
-    const photoThumbs = photos.slice(0, 3).map(function(url, j) {
+    const photoThumbs = photos.slice(0, 4).map(function(url, j) {
       return `<img src="${url}" alt="Story photo ${j + 1}" loading="lazy" onclick="openStoryPhoto(${cardIdx}, ${j})">`;
     }).join('');
 
     return `
       <div class="story-card">
         <div class="story-title">${escapeHtml(s.title || 'Untitled Story')}</div>
-        <div class="story-meta">${metaBits.join('<span class="dot"></span>')}</div>
+        <div class="story-meta">${metaBits.join('<span class="dot"></span>')}${storyVids.length ? '<span class="dot"></span>' + storyVids.length + ' video' + (storyVids.length === 1 ? '' : 's') : ''}</div>
         <div class="story-desc" onclick="toggleStoryDesc(this)" title="Click to expand">${escapeHtml(s.description || '')}</div>
-        ${videoPlayers ? `<div class="story-videos">${videoPlayers}</div>` : ''}
+        ${videoCards ? `<div class="story-video-grid">${videoCards}</div>` : ''}
         ${photoThumbs ? `<div class="story-photos">${photoThumbs}</div>` : ''}
       </div>`;
   }).join('');
 
-  document.getElementById('modalBody').innerHTML = backBtn + `<div class="stories-grid">${cards}</div>`;
+  document.getElementById('modalBody').innerHTML = backBtn + `<div class="stories-list">${cards}</div>`;
 }
 
 function toggleStoryDesc(el) {
