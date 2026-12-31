@@ -260,6 +260,8 @@ textarea:focus{border-color:var(--green-primary);box-shadow:0 0 0 3px rgba(25,19
 .chip{display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:99px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;flex-shrink:0}
 .chip.pending{background:rgba(244,183,64,0.15);color:var(--gold-soft);border:1px solid rgba(244,183,64,0.4)}
 .chip.approved{background:rgba(25,195,125,0.15);color:var(--green-glow);border:1px solid rgba(25,195,125,0.4)}
+.chip-tab{background:rgba(0,0,0,0.25);border:1px solid var(--glass-border);color:var(--text-soft);padding:7px 14px;border-radius:20px;font-size:12px;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;flex-shrink:0}
+.chip-tab.active{background:rgba(25,195,125,0.15);border-color:var(--green-primary);color:var(--green-glow)}
 .chip.rejected{background:rgba(255,90,110,0.15);color:var(--red-soft);border:1px solid rgba(255,90,110,0.4)}
 .story-item{background:rgba(0,0,0,0.2);border:1px solid var(--glass-border);border-radius:12px;padding:14px 16px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .story-item h4{font-family:'Plus Jakarta Sans';font-weight:600;font-size:14px;color:var(--text-bright)}
@@ -304,7 +306,17 @@ textarea:focus{border-color:var(--green-primary);box-shadow:0 0 0 3px rgba(25,19
       <span class="nav-icon">📤</span> Upload Images
     </a>
     <a class="nav-item" data-section="video" id="navVideo" style="display:none">
-      <span class="nav-icon">🎥</span> Video Upload
+      <span class="nav-icon">🎥</span> Upload Videos
+    </a>
+    <a class="nav-item" data-section="videoanalytics" id="navVideoAnalytics">
+      <span class="nav-icon">📈</span> Video Analytics
+    </a>
+    <a class="nav-item" data-section="videomanage" id="navVideoManage" style="display:none">
+      <span class="nav-icon">🎬</span> Video Management
+    </a>
+    <a class="nav-item" data-section="videononcompliant" id="navVideoNonCompliant" style="display:none">
+      <span class="nav-icon">🚨</span> Zero Compliance Videos
+      <span class="nav-badge" id="videoNonCompliantBadge" style="display:none">0</span>
     </a>
     <a class="nav-item" data-section="analytics">
       <span class="nav-icon">📊</span> Compliance Analytics
@@ -526,6 +538,32 @@ textarea:focus{border-color:var(--green-primary);box-shadow:0 0 0 3px rgba(25,19
             <p style="font-size:12px;color:var(--text-soft);margin-bottom:14px">All 38 districts in one ZIP. No image limit. May take several minutes.</p>
             <button class="btn" style="width:100%" onclick="downloadOverallZip()">⬇ Download ZIP</button>
           </div>
+
+          <div class="archive-tile">
+            <h3>6. District-wise Videos ZIP</h3>
+            <p style="font-size:12px;color:var(--text-soft);margin-bottom:14px">All videos of one district (6-day window), organized by folders.</p>
+            <select id="vidZipDistSelect" style="margin-bottom:10px"></select>
+            <button class="btn" style="width:100%" onclick="downloadVideosZip()">⬇ Download Videos ZIP</button>
+          </div>
+
+          <div class="archive-tile">
+            <h3>7. Overall Provincial Videos ZIP</h3>
+            <p style="font-size:12px;color:var(--text-soft);margin-bottom:14px">All videos, all districts (6-day window). Large file — keep this page open.</p>
+            <button class="btn" style="width:100%" onclick="downloadOverallVideosZip()">⬇ Download Videos ZIP</button>
+          </div>
+
+          <div class="archive-tile">
+            <h3>8. District Stories Videos ZIP</h3>
+            <p style="font-size:12px;color:var(--text-soft);margin-bottom:14px">Approved Success Story videos of one district (permanent).</p>
+            <select id="storyZipDistSelect" style="margin-bottom:10px"></select>
+            <button class="btn" style="width:100%" onclick="downloadStoriesZip()">⬇ Download Stories ZIP</button>
+          </div>
+
+          <div class="archive-tile">
+            <h3>9. Overall Stories Videos ZIP</h3>
+            <p style="font-size:12px;color:var(--text-soft);margin-bottom:14px">All approved Success Story videos, all districts (permanent).</p>
+            <button class="btn" style="width:100%" onclick="downloadOverallStoriesZip()">⬇ Download Stories ZIP</button>
+          </div>
         </div>
       </div>
 
@@ -621,7 +659,15 @@ textarea:focus{border-color:var(--green-primary);box-shadow:0 0 0 3px rgba(25,19
     <div style="display:flex;gap:24px;flex-wrap:wrap">
       <div style="flex:2;min-width:320px">
         <div class="card">
-          <h2>🎥 Video Upload</h2>
+          <h2>🎥 Upload Videos</h2>
+          <div id="videoAdminSelects" style="display:none">
+            <label class="field-label">District</label>
+            <select id="videoDistSelect" onchange="updateVideoTehsils()"></select>
+            <label class="field-label">Tehsil</label>
+            <select id="videoTehsilSelect" onchange="updateVideoVCs()"></select>
+            <label class="field-label">Village Council</label>
+            <select id="videoVcSelect" onchange="loadVideoPanel()"></select>
+          </div>
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px;">
             <p style="margin:0">📅 Today (PKT): <strong id="videoTodayDate">—</strong></p>
             <span class="count-pill" id="videoCountPill">0 / 4 videos used today</span>
@@ -655,7 +701,15 @@ textarea:focus{border-color:var(--green-primary);box-shadow:0 0 0 3px rgba(25,19
       <div style="flex:1;min-width:300px;max-width:560px">
         <div class="card">
           <h2>🌟 Submit Success Story</h2>
-          <p style="margin-bottom:14px">Share a cleanliness achievement from your Village Council. Attach short videos (up to 3). An admin will review it before publishing.</p>
+          <div id="storyAdminSelects" style="display:none">
+            <label class="field-label">District</label>
+            <select id="storyDistSelect" onchange="updateStoryTehsils()"></select>
+            <label class="field-label">Tehsil</label>
+            <select id="storyTehsilSelect" onchange="updateStoryVCs()"></select>
+            <label class="field-label">Village Council</label>
+            <select id="storyVcSelect"></select>
+          </div>
+          <p id="storyIntroText" style="margin-bottom:14px">Share a cleanliness achievement from your Village Council. Attach short videos (up to 3). An admin will review it before publishing.</p>
           <label class="field-label">Title (required)</label>
           <input type="text" id="storyTitle" placeholder="e.g., Clean drinking water restored in our VC" maxlength="120">
           <label class="field-label">Description</label>
@@ -668,7 +722,7 @@ textarea:focus{border-color:var(--green-primary);box-shadow:0 0 0 3px rgba(25,19
         </div>
       </div>
       <div style="flex:1;min-width:300px">
-        <div class="card">
+        <div class="card" id="myStoriesCard">
           <h2>📚 My Stories</h2>
           <div id="myStoriesList"><p style="color:var(--text-soft);font-size:13px;">You have not submitted any stories yet.</p></div>
         </div>
@@ -683,8 +737,72 @@ textarea:focus{border-color:var(--green-primary);box-shadow:0 0 0 3px rgba(25,19
         <h2 style="margin:0">✅ Story Approvals</h2>
         <span class="count-pill" id="approvalsCountPill">0 pending</span>
       </div>
-      <p style="color:var(--text-soft);font-size:13px;margin-bottom:16px;">Review success stories submitted by VC Officers. <strong style="color:var(--green-glow);">Approve</strong> to publish, or <strong style="color:var(--red-alert);">Reject</strong> to permanently delete.</p>
+      <p style="color:var(--text-soft);font-size:13px;margin-bottom:16px;">Review success stories submitted by VC Officers. <strong style="color:var(--green-glow);">Approve</strong> to publish, or <strong style="color:var(--red-alert);">Reject</strong> to permanently delete. Admin-submitted stories are published automatically.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center;">
+        <select id="approvalStatusFilter" onchange="loadPendingStories()" style="width:auto;margin:0;">
+          <option value="pending">Pending</option>
+          <option value="approved">Approved</option>
+          <option value="rejected">Rejected</option>
+          <option value="all">All</option>
+        </select>
+        <select id="approvalDistFilter" onchange="updateApprovalTehsilFilter();renderApprovalList()" style="width:auto;margin:0;"></select>
+        <select id="approvalTehsilFilter" onchange="renderApprovalList()" style="width:auto;margin:0;"></select>
+        <input type="text" id="approvalVcSearch" list="vclist" placeholder="Search VC name..." oninput="renderApprovalList()" style="flex:1;min-width:170px;margin-bottom:0;">
+      </div>
+      <div id="approvalSummary" style="font-size:12px;color:var(--text-mute);margin-bottom:12px;"></div>
       <div id="pendingStoriesList"></div>
+    </div>
+  </div>
+
+  <!-- ============ VIDEO ANALYTICS SECTION ============ -->
+  <div class="section" id="section-videoanalytics">
+    <div class="card">
+      <h2>📈 Video Compliance Analytics</h2>
+      <div id="videoAnalyticsFilters" style="display:none;flex-wrap:wrap;gap:10px;margin-bottom:20px;align-items:center;">
+        <input type="text" id="va_vc_search" list="vclist" placeholder="Search VC to filter video analytics (leave empty for Global)..." style="flex:2;min-width:200px;margin-bottom:0;padding:11px 14px;border:1px solid var(--glass-border);border-radius:10px;background:rgba(0,0,0,0.25);color:var(--text-bright);font-size:13px;box-sizing:border-box">
+        <button class="btn" style="width:auto;padding:11px 20px;margin-bottom:0;" onclick="loadVideoAnalytics()">🔍 Filter</button>
+      </div>
+      <div class="analytics-row" id="videoAnalyticsRow">
+        <div class="stat-box"><h3 id="vstatTotalVcs">0</h3><p>Total VCs</p></div>
+        <div class="stat-box"><h3 id="vstatCompliantToday">0</h3><p>4/4 Videos Today</p></div>
+        <div class="stat-box"><h3 id="vstatCompliant6Days">0</h3><p>4/4 Videos (6 Days)</p></div>
+        <div class="stat-box"><h3 id="vstatVideosToday">0</h3><p>Videos Uploaded Today</p></div>
+      </div>
+      <div class="chart-container"><canvas id="videoChart"></canvas></div>
+      <p style="font-size:12px;color:var(--text-mute);margin-top:10px;">A VC counts as video-compliant when all 4 daily videos are uploaded.</p>
+    </div>
+  </div>
+
+  <!-- ============ VIDEO MANAGEMENT SECTION (ADMIN) ============ -->
+  <div class="section" id="section-videomanage">
+    <div class="card">
+      <h2>🎬 Video Management</h2>
+      <p style="color:var(--text-soft);font-size:13px;margin-bottom:15px;">All VC videos from the 6-working-day window. Click a thumbnail to play; Delete removes the video from storage immediately.</p>
+      <div id="videoManageFilters" style="display:none;flex-wrap:wrap;gap:10px;margin-bottom:20px;align-items:center;">
+        <select id="vm_dist" onchange="updateVMTehsils()" style="flex:1;min-width:170px;margin-bottom:0;"></select>
+        <select id="vm_tehsil" style="flex:1;min-width:170px;margin-bottom:0;"></select>
+        <select id="vm_date" style="flex:1;min-width:150px;margin-bottom:0;"></select>
+        <button class="btn" style="width:auto;padding:11px 20px;margin-bottom:0;" onclick="loadVideoManage()">🔍 Load Videos</button>
+      </div>
+      <div id="videoManageList"><p style="color:var(--text-soft);font-size:13px;">Select filters and click Load Videos.</p></div>
+    </div>
+  </div>
+
+  <!-- ============ ZERO COMPLIANCE VIDEOS SECTION (ADMIN) ============ -->
+  <div class="section" id="section-videononcompliant">
+    <div class="card non-compliant-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px;margin-bottom:15px;">
+        <h2 style="margin:0;color:var(--red-alert);" id="videoNonCompliantTitle">🚨 Zero Compliance Videos</h2>
+        <select id="videoNonCompliantDateSelect" onchange="loadVideoNonCompliant()" style="width:auto;margin:0;padding:8px 14px;border:1px solid var(--red-alert);border-radius:8px;background:rgba(255,90,110,0.1);color:var(--red-alert);font-weight:600;"></select>
+      </div>
+      <p style="color:var(--text-soft);font-size:13px;margin-bottom:15px;">The following VCs have NOT uploaded all 4 videos for the selected date.</p>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;flex-wrap:wrap;gap:10px;">
+        <h3 id="videoNonCompliantCount" style="margin:0;font-size:16px;color:var(--text-bright);">Total: 0 VCs</h3>
+        <button class="btn-red" style="width:auto;padding:9px 16px;font-size:12px;" onclick="downloadVideoNonCompliantCSV()">⬇ Export CSV</button>
+      </div>
+      <div style="max-height:400px;overflow-y:auto;border:1px solid var(--glass-border);border-radius:10px;">
+        <table class="non-compliant-table"><thead><tr><th>District</th><th>Tehsil</th><th>Village Council</th><th>Officer</th></tr></thead><tbody id="videoNonCompliantBody"></tbody></table>
+      </div>
     </div>
   </div>
 
@@ -869,6 +987,10 @@ async function init() {
     document.getElementById('navStorage').style.display = 'flex';
     document.getElementById('analyticsFilters').style.display = 'flex';
     document.getElementById('galleryFilters').style.display = 'flex';
+    document.getElementById('videoAdminSelects').style.display = 'block';
+    document.getElementById('storyAdminSelects').style.display = 'block';
+    document.getElementById('videoAnalyticsFilters').style.display = 'flex';
+    document.getElementById('videoManageFilters').style.display = 'flex';
   } else {
     document.getElementById('userName').textContent = localStorage.getItem('vcName') || 'Officer';
     document.getElementById('userRole').textContent = 'VC Officer';
@@ -895,6 +1017,12 @@ async function init() {
     document.getElementById('pdfDistSelect').innerHTML = dHtml;
     document.getElementById('pdfDistOnlySelect').innerHTML = dHtml;
     document.getElementById('zipDistSelect').innerHTML = dHtml;
+    document.getElementById('videoDistSelect').innerHTML = dHtml;
+    document.getElementById('storyDistSelect').innerHTML = dHtml;
+    document.getElementById('vidZipDistSelect').innerHTML = dHtml;
+    document.getElementById('storyZipDistSelect').innerHTML = dHtml;
+    document.getElementById('vm_dist').innerHTML = '<option value="">All Districts</option>' + Object.keys(hierarchy).map(d => `<option>${d}</option>`).join('');
+    document.getElementById('vm_date').innerHTML = '<option value="">All Dates</option>' + dateOptionsHtml;
 
     // Populate VC datalist for search
     let vcListHtml = '';
@@ -909,6 +1037,7 @@ async function init() {
     let ncDateHtml = '<option value="overall">Overall (Last 6 Days)</option>';
     ncDateHtml += recentDates.map(d => `<option value="${d}">${new Date(d+'T00:00:00').toLocaleDateString('en-US', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' })}</option>`).join('');
     document.getElementById('nonCompliantDateSelect').innerHTML = ncDateHtml;
+    document.getElementById('videoNonCompliantDateSelect').innerHTML = ncDateHtml;
     document.getElementById('userDateFilter').innerHTML = '<option value="">All Dates (Accounts)</option>' + dateOptionsHtml;
   }
 
@@ -1214,9 +1343,12 @@ async function downloadOverallZip() { document.getElementById('archiveMsg').inne
 // getPakistanDateString() (PKT YYYY-MM-DD) and the lazy-load nav.
 // =====================================================
 
-sectionTitles.video = ['Video Upload', 'Upload short daily videos for your Village Council'];
-sectionTitles.story = ['Success Story', 'Submit success stories · Admin reviews and approves'];
-sectionTitles.approvals = ['Story Approvals', 'Review success stories submitted by VC Officers'];
+sectionTitles.video = ['Upload Videos', 'Upload short daily videos · Admins can upload for any Village Council'];
+sectionTitles.story = ['Success Story', 'Submit success stories · Admin publishes instantly for any VC'];
+sectionTitles.approvals = ['Story Approvals', 'Filter by status, district, tehsil and VC name · approve, reject or delete'];
+sectionTitles.videoanalytics = ['Video Analytics', 'Daily video compliance · 4 videos/day = compliant'];
+sectionTitles.videomanage = ['Video Management', 'Browse all VC videos (6-day window) · play or delete'];
+sectionTitles.videononcompliant = ['Zero Compliance Videos', 'VCs that did not upload all 4 videos on the selected date'];
 
 const NEW_VIDEO_MAX_MB = 20;
 const NEW_VIDEO_MAX_SEC = 120;
@@ -1232,32 +1364,51 @@ function playVideo(url) { window.open(url, '_blank'); }
 // Role-based visibility for the new sidebar items (admin vs officer, same pattern as init())
 if (userRole === 'admin') {
   document.getElementById('navApprovals').style.display = 'flex';
-  document.getElementById('communitySection').style.display = 'none';
+  document.getElementById('navVideo').style.display = 'flex';      // admin uploads videos for any VC
+  document.getElementById('navStory').style.display = 'flex';      // admin publishes stories for any VC (auto-approved)
+  document.getElementById('navVideoManage').style.display = 'flex';
+  document.getElementById('navVideoNonCompliant').style.display = 'flex';
+  const intro = document.getElementById('storyIntroText');
+  if (intro) intro.innerText = 'Publish a success story on behalf of any Village Council. Attach short videos (up to 3). Admin stories are published immediately.';
+  const msc = document.getElementById('myStoriesCard');
+  if (msc) msc.innerHTML = '<h2>📚 Story Management</h2><p style="color:var(--text-soft);font-size:13px;">Admin stories are published immediately. Use <strong>Story Approvals</strong> to review ALL stories (Pending / Approved / Rejected / All) with filters by District, Tehsil and VC name — approve, reject or delete any story.</p>';
 } else {
   document.getElementById('navVideo').style.display = 'flex';
   document.getElementById('navStory').style.display = 'flex';
 }
 
 // Lazy-load wiring for the new panels (separate listeners — existing handler untouched)
-const newPanelLoaders = { video: loadVideoPanel, story: loadMyStories, approvals: loadPendingStories };
-document.querySelectorAll('.nav-item[data-section="video"],.nav-item[data-section="story"],.nav-item[data-section="approvals"]').forEach(item => {
-  item.addEventListener('click', () => {
-    const loader = newPanelLoaders[item.dataset.section];
-    if (loader) loader();
-  });
+const newPanelLoaders = { video: loadVideoPanel, story: loadMyStories, approvals: loadPendingStories, videoanalytics: loadVideoAnalytics, videomanage: loadVideoManage, videononcompliant: loadVideoNonCompliant };
+document.querySelectorAll('.nav-item[data-section]').forEach(item => {
+  const loader = newPanelLoaders[item.dataset.section];
+  if (loader) item.addEventListener('click', () => loader());
 });
 
-// ---------- OFFICER: VIDEO UPLOAD ----------
+// ---------- OFFICER + ADMIN: VIDEO UPLOAD ----------
+function currentVideoVcId() {
+  if (userRole === 'admin') { const el = document.getElementById('videoVcSelect'); return el ? (el.value || null) : null; }
+  return vcId;
+}
+
 async function loadVideoPanel() {
   if (videoUploadBusy) return; // do not clobber a slot card while an upload is in progress
   const today = getPakistanDateString();
   document.getElementById('videoTodayDate').innerText = new Date(today + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
-  document.getElementById('videoVcName').innerText = localStorage.getItem('vcName') || '';
+  const vcSel = document.getElementById('videoVcSelect');
+  const targetVc = currentVideoVcId();
+  document.getElementById('videoVcName').innerText = userRole === 'admin'
+    ? (vcSel && vcSel.selectedOptions[0] && vcSel.selectedOptions[0].dataset.name ? vcSel.selectedOptions[0].dataset.name : 'Select a Village Council above')
+    : (localStorage.getItem('vcName') || '');
   const grid = document.getElementById('videoSlotGrid');
+  if (!targetVc) {
+    document.getElementById('videoCountPill').innerText = '0 / 4 videos used today';
+    grid.innerHTML = '<p style="color:var(--text-soft);font-size:13px;">Admin: choose District, Tehsil and Village Council above to upload videos for that VC.</p>';
+    return;
+  }
   grid.innerHTML = '<p style="color:var(--text-soft);font-size:13px;">Loading videos…</p>';
   let todayVideos = [];
   try {
-    const res = await fetch(`/api/videos/vc/${vcId}`, { headers: newAuthHeaders() });
+    const res = await fetch(`/api/videos/vc/${targetVc}`, { headers: newAuthHeaders() });
     if (res.ok) {
       const entries = await res.json();
       const entry = (Array.isArray(entries) ? entries : []).find(e => e.date === today);
@@ -1294,14 +1445,14 @@ async function loadVideoPanel() {
   grid.innerHTML = html;
 }
 
-async function deleteVideo(id) {
-  if (!confirm('Delete this video? This cannot be undone.')) return;
+async function deleteVideo(id, refresh) {
+  if (!confirm('Delete this video? It will be removed from storage immediately. This cannot be undone.')) return;
   try {
     const res = await fetch(`/api/video/${id}`, { method: 'DELETE', headers: newAuthHeaders() });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) return alert(data.msg || 'Failed to delete video.');
   } catch (e) { return alert('Failed to delete video.'); }
-  loadVideoPanel();
+  if (refresh === 'manage') loadVideoManage(); else loadVideoPanel();
 }
 
 // Bulk choose: pick up to 4 videos at once — they fill the empty slots automatically
@@ -1310,10 +1461,12 @@ async function handleBulkVideos(input) {
   input.value = '';
   if (!files.length) return;
   if (videoUploadBusy) return alert('An upload is already in progress. Please wait for it to finish.');
+  const targetVc = currentVideoVcId();
+  if (!targetVc) return alert('Admin: please select a Village Council first.');
   // Which slots are free today? The server is the source of truth.
   let occupied = [];
   try {
-    const res = await fetch(`/api/videos/vc/${vcId}`, { headers: newAuthHeaders() });
+    const res = await fetch(`/api/videos/vc/${targetVc}`, { headers: newAuthHeaders() });
     if (res.ok) {
       const entries = await res.json();
       const entry = (Array.isArray(entries) ? entries : []).find(e => e.date === getPakistanDateString());
@@ -1370,7 +1523,9 @@ async function uploadToSlot(slot, file) {
 
     // (1) Presign
     setStatus('Getting permission...');
-    const presignRes = await fetch('/api/video/presign', { method: 'POST', headers: newAuthHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ date, fileName: file.name, contentType, sizeMB, durationSec }) });
+    const presignBody = { date, fileName: file.name, contentType, sizeMB, durationSec };
+    if (userRole === 'admin') presignBody.vcId = currentVideoVcId();
+    const presignRes = await fetch('/api/video/presign', { method: 'POST', headers: newAuthHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify(presignBody) });
     const presign = await presignRes.json().catch(() => ({}));
     if (!presignRes.ok) return fail(presign.msg || 'Server refused the upload.');
 
@@ -1406,7 +1561,9 @@ async function uploadToSlot(slot, file) {
 
     // (4) Confirm
     setStatus('Saving...');
-    const confirmRes = await fetch('/api/video/confirm', { method: 'POST', headers: newAuthHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ date, key: presign.key, publicUrl: presign.publicUrl, thumbKey: presign.thumbKey, thumbUrl: presign.thumbUrl, sizeMB, durationSec }) });
+    const confirmBody = { date, key: presign.key, publicUrl: presign.publicUrl, thumbKey: presign.thumbKey, thumbUrl: presign.thumbUrl, sizeMB, durationSec };
+    if (userRole === 'admin') confirmBody.vcId = currentVideoVcId();
+    const confirmRes = await fetch('/api/video/confirm', { method: 'POST', headers: newAuthHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify(confirmBody) });
     const confirmed = await confirmRes.json().catch(() => ({}));
     if (!confirmRes.ok) return fail(confirmed.msg || 'Could not save the video.');
 
@@ -1418,12 +1575,21 @@ async function uploadToSlot(slot, file) {
   }
 }
 
-// ---------- OFFICER: SUCCESS STORY (VIDEOS, stored permanently on R2) ----------
+// ---------- OFFICER + ADMIN: SUCCESS STORY (VIDEOS, stored permanently on R2) ----------
 const STORY_VIDEO_MAX_SEC = 120;
 const STORY_VIDEO_MAX_MB = 20;
 let storyVideosReady = []; // metadata of videos already uploaded to R2, waiting for submit
 
 function setStoryProgress(m) { const el = document.getElementById('storyUploadStatus'); if (el) el.innerText = m; }
+
+function currentStoryVcId() {
+  if (userRole === 'admin') { const el = document.getElementById('storyVcSelect'); return el ? (el.value || null) : null; }
+  return vcId;
+}
+function updateStoryTehsils() { let tHtml = '<option value="">Select Tehsil</option>'; Object.keys(hierarchy[storyDistSelect.value] || {}).forEach(t => tHtml += `<option>${t}</option>`); document.getElementById('storyTehsilSelect').innerHTML = tHtml; document.getElementById('storyVcSelect').innerHTML = '<option value="">Select VC</option>'; }
+function updateStoryVCs() { let vHtml = '<option value="">Select VC</option>'; (hierarchy[storyDistSelect.value][storyTehsilSelect.value] || []).forEach(v => vHtml += `<option value="${v._id}" data-name="${v['Village Councils']}">${v['Village Councils']}</option>`); document.getElementById('storyVcSelect').innerHTML = vHtml; }
+function updateVideoTehsils() { let tHtml = '<option value="">Select Tehsil</option>'; Object.keys(hierarchy[videoDistSelect.value] || {}).forEach(t => tHtml += `<option>${t}</option>`); document.getElementById('videoTehsilSelect').innerHTML = tHtml; document.getElementById('videoVcSelect').innerHTML = '<option value="">Select VC</option>'; }
+function updateVideoVCs() { let vHtml = '<option value="">Select VC</option>'; (hierarchy[videoDistSelect.value][videoTehsilSelect.value] || []).forEach(v => vHtml += `<option value="${v._id}" data-name="${v['Village Councils']}">${v['Village Councils']}</option>`); document.getElementById('videoVcSelect').innerHTML = vHtml; }
 
 async function pickStoryVideos(input) {
   const files = Array.from(input.files || []);
@@ -1431,6 +1597,7 @@ async function pickStoryVideos(input) {
   const msgEl = document.getElementById('storyMsg');
   const btn = document.getElementById('storySubmitBtn');
   if (!files.length) return;
+  if (userRole === 'admin' && !currentStoryVcId()) { msgEl.style.color = 'var(--red-soft)'; msgEl.innerText = '❌ Please select a Village Council first.'; return; }
   msgEl.innerText = '';
   if (files.length > 3) {
     msgEl.style.color = 'var(--gold-soft)';
@@ -1476,7 +1643,9 @@ async function uploadStoryVideo(file, idx, total) {
   const contentType = file.type || 'video/mp4';
 
   setStoryProgress('Video ' + idx + '/' + total + ': getting permission…');
-  const presignRes = await fetch('/api/story/presign', { method: 'POST', headers: newAuthHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ fileName: file.name, contentType, sizeMB, durationSec }) });
+  const presignBody = { fileName: file.name, contentType, sizeMB, durationSec };
+  if (userRole === 'admin') presignBody.vcId = currentStoryVcId();
+  const presignRes = await fetch('/api/story/presign', { method: 'POST', headers: newAuthHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify(presignBody) });
   const presign = await presignRes.json().catch(() => ({}));
   if (!presignRes.ok) { URL.revokeObjectURL(objUrl); throw new Error(presign.msg || 'Server refused the upload.'); }
 
@@ -1518,11 +1687,14 @@ async function submitStory() {
   const description = document.getElementById('storyDesc').value.trim();
   msgEl.style.color = 'var(--red-soft)';
   if (!title) { msgEl.innerText = '❌ Title is required.'; return; }
+  if (userRole === 'admin' && !currentStoryVcId()) { msgEl.innerText = '❌ Please select a Village Council first.'; return; }
   if (!storyVideosReady.length) { msgEl.innerText = '❌ Please choose at least one video for the story (max 3).'; return; }
   msgEl.style.color = 'var(--text-soft)';
   msgEl.innerText = 'Submitting story for review…';
   try {
-    const res = await fetch('/api/stories', { method: 'POST', headers: newAuthHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ title, description, videos: storyVideosReady }) });
+    const storyBody = { title, description, videos: storyVideosReady };
+    if (userRole === 'admin') storyBody.vcId = currentStoryVcId();
+    const res = await fetch('/api/stories', { method: 'POST', headers: newAuthHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify(storyBody) });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) { msgEl.style.color = 'var(--red-soft)'; msgEl.innerText = '❌ ' + (data.msg || 'Could not submit the story.'); return; }
     msgEl.style.color = 'var(--green-glow)';
@@ -1552,55 +1724,110 @@ async function loadMyStories() {
       const when = s.submittedAt ? new Date(s.submittedAt).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : '';
       const vCount = (Array.isArray(s.videos) ? s.videos.length : 0) + (Array.isArray(s.photos) ? s.photos.length : 0);
       const mediaLabel = vCount ? ` · ${vCount} video${vCount === 1 ? '' : 's'}` : '';
-      return `<div class="story-item"><div style="min-width:0;"><h4>${escapeHtml(s.title)}</h4><div class="meta">Submitted ${when}${mediaLabel}</div></div>${storyStatusChip(s.status)}</div>`;
+      return `<div class="story-item"><div style="min-width:0;"><h4>${escapeHtml(s.title)}</h4><div class="meta">Submitted ${when}${mediaLabel}</div></div><div style="display:flex;align-items:center;gap:8px;">${storyStatusChip(s.status)}<button class="btn btn-red" style="width:auto;padding:7px 12px;font-size:11px;" onclick="deleteMyStory('${s._id}')">🗑 Delete</button></div></div>`;
     }).join('');
   } catch (e) {
     listEl.innerHTML = '<p style="color:var(--red-soft);font-size:13px;">Could not load your stories.</p>';
   }
 }
 
-// ---------- ADMIN: STORY APPROVALS ----------
+// ---------- ADMIN: STORY APPROVALS (tabs + filters + full details) ----------
+let approvalStories = [];
+function currentApprovalStatus() { const el = document.getElementById('approvalStatusFilter'); return el ? el.value : 'pending'; }
+
 async function loadPendingStories() {
   const listEl = document.getElementById('pendingStoriesList');
-  listEl.innerHTML = '<p style="color:var(--text-soft);font-size:13px;">Loading pending stories…</p>';
+  listEl.innerHTML = '<p style="color:var(--text-soft);font-size:13px;">Loading stories…</p>';
+  const status = currentApprovalStatus();
+  const url = status === 'pending' ? '/api/stories/pending' : ('/api/stories/all' + (status === 'all' ? '' : `?status=${status}`));
   let stories = [];
   try {
-    const res = await fetch('/api/stories/pending', { headers: newAuthHeaders() });
-    if (!res.ok) { listEl.innerHTML = '<p style="color:var(--red-soft);font-size:13px;">Could not load pending stories.</p>'; updateApprovalsCount(0); return; }
+    const res = await fetch(url, { headers: newAuthHeaders() });
+    if (!res.ok) { listEl.innerHTML = '<p style="color:var(--red-soft);font-size:13px;">Could not load stories.</p>'; return; }
     stories = await res.json();
   } catch (e) {
-    listEl.innerHTML = '<p style="color:var(--red-soft);font-size:13px;">Could not load pending stories.</p>';
-    updateApprovalsCount(0);
+    listEl.innerHTML = '<p style="color:var(--red-soft);font-size:13px;">Could not load stories.</p>';
     return;
   }
   if (!Array.isArray(stories)) stories = [];
-  updateApprovalsCount(stories.length);
-  if (stories.length === 0) { listEl.innerHTML = '<p style="color:var(--text-soft);font-size:13px;">🎉 No pending stories — all submissions have been reviewed.</p>'; return; }
-  listEl.innerHTML = stories.map(s => {
+  approvalStories = stories;
+  // Keep the pending badge accurate no matter which tab is open
+  try {
+    const pendingRes = await fetch('/api/stories/pending', { headers: newAuthHeaders() });
+    const pendingList = await pendingRes.json();
+    updateApprovalsCount(Array.isArray(pendingList) ? pendingList.length : 0);
+  } catch (e) { updateApprovalsCount(0); }
+  // Populate district + tehsil filters from the loaded stories
+  const distEl = document.getElementById('approvalDistFilter');
+  const tehEl = document.getElementById('approvalTehsilFilter');
+  const districts = [...new Set(stories.map(s => s.district).filter(Boolean))].sort();
+  distEl.innerHTML = '<option value="">All Districts</option>' + districts.map(d => `<option${distEl.value === d ? ' selected' : ''}>${escapeHtml(d)}</option>`).join('');
+  updateApprovalTehsilFilter();
+  renderApprovalList();
+}
+
+function updateApprovalTehsilFilter() {
+  const distEl = document.getElementById('approvalDistFilter');
+  const tehEl = document.getElementById('approvalTehsilFilter');
+  const d = distEl.value;
+  const tehsils = [...new Set(approvalStories.filter(s => !d || s.district === d).map(s => s.tehsil).filter(Boolean))].sort();
+  tehEl.innerHTML = '<option value="">All Tehsils</option>' + tehsils.map(t => `<option${tehEl.value === t ? ' selected' : ''}>${escapeHtml(t)}</option>`).join('');
+}
+
+function renderApprovalList() {
+  const listEl = document.getElementById('pendingStoriesList');
+  const status = currentApprovalStatus();
+  const d = document.getElementById('approvalDistFilter').value;
+  const t = document.getElementById('approvalTehsilFilter').value;
+  const q = (document.getElementById('approvalVcSearch').value || '').toLowerCase().trim();
+  const filtered = approvalStories.filter(s =>
+    (!d || s.district === d) && (!t || s.tehsil === t) && (!q || (s.vcName || '').toLowerCase().includes(q))
+  );
+  const totalVideos = filtered.reduce((n, s) => n + ((Array.isArray(s.videos) ? s.videos.length : 0) + (Array.isArray(s.photos) ? s.photos.length : 0)), 0);
+  document.getElementById('approvalSummary').innerText =
+    `Showing ${filtered.length} of ${approvalStories.length} ${status === 'all' ? '' : status + ' '}stories · ${totalVideos} video(s) · newest first`;
+  if (filtered.length === 0) {
+    listEl.innerHTML = '<p style="color:var(--text-soft);font-size:13px;">No stories match the current filters.</p>';
+    return;
+  }
+  listEl.innerHTML = filtered.map(s => {
     const when = s.submittedAt ? new Date(s.submittedAt).toLocaleString('en-US', { year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+    const reviewed = s.reviewedAt ? ` &nbsp;·&nbsp; Reviewed: ${new Date(s.reviewedAt).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}` : '';
     const photos = (Array.isArray(s.photos) ? s.photos : []).map(p => `<img src="${(p && p.url) || p}" alt="Story photo" onclick="openImgModal(this.src)">`).join('');
     const storyVideos = (Array.isArray(s.videos) ? s.videos : []).map(v => `<video src="${v.url}"${v.thumbUrl ? ` poster="${v.thumbUrl}"` : ''} controls preload="metadata" playsinline style="width:100%;aspect-ratio:16/9;border-radius:10px;background:#000;"></video>`).join('');
+    const vCount = (Array.isArray(s.videos) ? s.videos.length : 0) + (Array.isArray(s.photos) ? s.photos.length : 0);
     const officer = escapeHtml(s.officerName || s.username || 'Officer');
     const tehsil = s.tehsil ? ' / ' + escapeHtml(s.tehsil) : '';
+    const actionButtons = [];
+    if (s.status === 'pending') actionButtons.push(`<button class="btn" onclick="reviewStory('${s._id}', 'approve')">✅ Approve</button>`);
+    if (s.status === 'pending' || s.status === 'approved') actionButtons.push(`<button class="btn btn-red" onclick="reviewStory('${s._id}', 'reject')">❌ Reject & Delete</button>`);
+    actionButtons.push(`<button class="btn btn-red" onclick="deleteStoryAdmin('${s._id}')">🗑 Delete</button>`);
     return `
       <div class="approval-card">
         <div class="a-head">
           <div style="min-width:0;">
             <h4>${escapeHtml(s.title)}</h4>
             <div class="a-meta">👤 <strong>${officer}</strong> &nbsp;·&nbsp; 🏘️ ${escapeHtml(s.vcName || '—')} &nbsp;·&nbsp; 📍 ${escapeHtml(s.district || '—')}${tehsil}</div>
-            <div class="a-meta">🕒 ${when}</div>
+            <div class="a-meta">🕒 Submitted: ${when}${reviewed} &nbsp;·&nbsp; 🎬 ${vCount} video(s)</div>
           </div>
           ${storyStatusChip(s.status)}
         </div>
         <p style="font-size:13px;color:var(--text-soft);line-height:1.6;white-space:pre-wrap;">${escapeHtml(s.description || '')}</p>
         ${storyVideos ? `<div class="approval-photos" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr));">${storyVideos}</div>` : ''}
         ${photos ? `<div class="approval-photos">${photos}</div>` : ''}
-        <div class="a-actions">
-          <button class="btn" onclick="reviewStory('${s._id}', 'approve')">✅ Approve</button>
-          <button class="btn btn-red" onclick="reviewStory('${s._id}', 'reject')">❌ Reject</button>
-        </div>
+        <div class="a-actions">${actionButtons.join('')}</div>
       </div>`;
   }).join('');
+}
+
+async function deleteStoryAdmin(id) {
+  if (!confirm('Delete this story PERMANENTLY (videos removed from storage)? This cannot be undone.')) return;
+  try {
+    const res = await fetch(`/api/stories/${id}`, { method: 'DELETE', headers: newAuthHeaders() });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) return alert(data.msg || 'Delete failed.');
+  } catch (e) { return alert('Delete failed.'); }
+  loadPendingStories();
 }
 
 function updateApprovalsCount(n) {
@@ -1620,7 +1847,195 @@ async function reviewStory(id, action) {
   loadPendingStories();
 }
 
-// ============ START ============
+// ---------- OFFICER: DELETE MY OWN STORY ----------
+async function deleteMyStory(id) {
+  if (!confirm('Delete this story PERMANENTLY (its videos are removed from storage)? This cannot be undone.')) return;
+  try {
+    const res = await fetch(`/api/stories/${id}`, { method: 'DELETE', headers: newAuthHeaders() });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) return alert(data.msg || 'Failed to delete story.');
+  } catch (e) { return alert('Failed to delete story.'); }
+  loadMyStories();
+}
+
+// ---------- VIDEO ANALYTICS (officer: own VC · admin: global + VC search) ----------
+let videoChartInstance = null;
+let videoAnalyticsTimer = null;
+
+async function loadVideoAnalytics() {
+  let url = '/api/stats/videos';
+  if (userRole === 'admin') {
+    const searchName = (document.getElementById('va_vc_search').value || '').toLowerCase();
+    if (searchName) {
+      let foundVc = null;
+      for (const d in hierarchy) { for (const t in hierarchy[d]) { foundVc = hierarchy[d][t].find(v => v['Village Councils'].toLowerCase().includes(searchName)); if (foundVc) break; } if (foundVc) break; }
+      if (foundVc) url += '?vcId=' + foundVc._id;
+      else {
+        ['vstatTotalVcs', 'vstatCompliantToday', 'vstatCompliant6Days', 'vstatVideosToday'].forEach(id => { document.getElementById(id).innerText = '0'; });
+        if (videoChartInstance) videoChartInstance.destroy();
+        alert('No Village Council found with that name.');
+        return;
+      }
+    }
+  }
+  try {
+    const res = await fetch(url, { headers: newAuthHeaders() });
+    const data = await res.json();
+    document.getElementById('vstatTotalVcs').innerText = data.totalVcs;
+    document.getElementById('vstatCompliantToday').innerText = data.uploadedTodayCount;
+    document.getElementById('vstatCompliant6Days').innerText = data.uploaded6DaysCount;
+    document.getElementById('vstatVideosToday').innerText = data.videosTodayCount;
+    if (videoChartInstance) videoChartInstance.destroy();
+    const ctx = document.getElementById('videoChart').getContext('2d');
+    videoChartInstance = new Chart(ctx, {
+      type: 'bar',
+      data: { labels: data.chartLabels, datasets: [{ label: 'Daily Video Compliance %', data: data.chartData, backgroundColor: '#f4b740', borderRadius: 6, borderSkipped: false }] },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        layout: { padding: { top: 20 } },
+        plugins: { legend: { display: false }, tooltip: { backgroundColor: 'rgba(4,19,13,0.95)', titleColor: '#f4b740', bodyColor: '#f3fff8', borderColor: '#f4b740', borderWidth: 1, callbacks: { label: function(context) { return context.raw + '% Video Compliance'; } } } },
+        scales: {
+          y: { beginAtZero: true, max: 100, ticks: { color: '#a7c4b6', callback: function(value) { return value + '%'; }, font: { family: 'Inter', size: 11 } }, grid: { color: 'rgba(255,255,255,0.05)' } },
+          x: { ticks: { color: '#a7c4b6', font: { family: 'Inter', size: 11 } }, grid: { display: false } }
+        }
+      }
+    });
+  } catch (e) { /* silent */ }
+}
+(function setupVideoAnalyticsAutoRefresh() {
+  const el = document.getElementById('va_vc_search');
+  if (!el) return;
+  el.addEventListener('input', () => { if (videoAnalyticsTimer) clearTimeout(videoAnalyticsTimer); videoAnalyticsTimer = setTimeout(loadVideoAnalytics, 300); });
+})();
+
+// ---------- VIDEO MANAGEMENT (ADMIN) ----------
+function updateVMTehsils() {
+  const d = document.getElementById('vm_dist').value;
+  let tHtml = '<option value="">All Tehsils</option>';
+  Object.keys(hierarchy[d] || {}).forEach(t => tHtml += `<option>${t}</option>`);
+  document.getElementById('vm_tehsil').innerHTML = tHtml;
+}
+
+async function loadVideoManage() {
+  const listEl = document.getElementById('videoManageList');
+  listEl.innerHTML = '<p style="color:var(--text-soft);font-size:13px;">Loading videos…</p>';
+  const d = document.getElementById('vm_dist').value;
+  const t = document.getElementById('vm_tehsil').value;
+  const date = document.getElementById('vm_date').value;
+  const params = new URLSearchParams();
+  if (d) params.append('district', d);
+  if (t) params.append('tehsil', t);
+  if (date) params.append('date', date);
+  try {
+    const res = await fetch('/api/videos/all?' + params.toString(), { headers: newAuthHeaders() });
+    if (!res.ok) { listEl.innerHTML = '<p style="color:var(--red-soft);font-size:13px;">Could not load videos.</p>'; return; }
+    const entries = await res.json();
+    if (!Array.isArray(entries) || entries.length === 0) { listEl.innerHTML = '<p style="color:var(--text-soft);font-size:13px;">No videos found for this selection.</p>'; return; }
+    let html = '';
+    entries.forEach(e => {
+      html += `<div style="border:1px solid var(--glass-border);border-radius:10px;margin-bottom:15px;padding:15px;background:rgba(0,0,0,0.2);">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <div><strong style="color:var(--gold-soft);">${escapeHtml(e.vcName || '')}</strong> <span style="color:var(--text-mute);font-size:12px;">· ${escapeHtml(e.tehsil || '')} · ${escapeHtml(e.district || '')} · ${e.date}</span></div>
+          <span class="count-pill">${e.videos.length} video(s)</span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:12px;">`;
+      e.videos.forEach(v => {
+        html += `<div style="width:200px;">
+          <img src="${v.thumbUrl || ''}" alt="thumb" onclick="playVideo('${v.url}')" style="width:200px;height:112px;object-fit:cover;border-radius:8px;border:1px solid var(--glass-border);cursor:pointer;background:#000;" onerror="this.style.background='#0a2a1e';this.removeAttribute('src');">
+          <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">
+            <span class="vbadge">⏱ ${fmtDuration(v.durationSec)}</span>
+            <span class="vbadge gold">💾 ${Number(v.sizeMB || 0).toFixed(1)} MB</span>
+          </div>
+          <button class="btn btn-red" style="width:auto;padding:6px 12px;font-size:11px;margin-top:6px;" onclick="deleteVideo('${v._id}','manage')">🗑 Delete</button>
+        </div>`;
+      });
+      html += `</div></div>`;
+    });
+    listEl.innerHTML = html;
+  } catch (e) {
+    listEl.innerHTML = '<p style="color:var(--red-soft);font-size:13px;">Could not load videos.</p>';
+  }
+}
+
+// ---------- ZERO COMPLIANCE VIDEOS (ADMIN) ----------
+let videoNonCompliantData = [];
+async function loadVideoNonCompliant() {
+  const selectedDate = document.getElementById('videoNonCompliantDateSelect').value;
+  if (!selectedDate) return;
+  try {
+    const res = await fetch(`/api/stats/videononcompliant?date=${selectedDate}`, { headers: newAuthHeaders() });
+    const data = await res.json();
+    videoNonCompliantData = data.villages || [];
+    if (selectedDate === 'overall') document.getElementById('videoNonCompliantTitle').innerText = `🚨 Zero Compliance Videos (Overall - Last 6 Days)`;
+    else { const formattedDate = new Date(selectedDate + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' }); document.getElementById('videoNonCompliantTitle').innerText = `🚨 Zero Compliance Videos (Date: ${formattedDate})`; }
+    document.getElementById('videoNonCompliantCount').innerText = `Total: ${data.count} VCs`;
+    const badge = document.getElementById('videoNonCompliantBadge');
+    if (badge) { badge.innerText = data.count; badge.style.display = data.count > 0 ? 'inline-flex' : 'none'; }
+    document.getElementById('videoNonCompliantBody').innerHTML = videoNonCompliantData.map(v => `<tr><td>${v.district}</td><td>${v.tehsil}</td><td>${v.vcName}</td><td>${v.officer}</td></tr>`).join('');
+  } catch (e) { /* silent */ }
+}
+function downloadVideoNonCompliantCSV() {
+  let csv = 'District,Tehsil,Village Council,Assigned Officer\n';
+  videoNonCompliantData.forEach(v => { csv += `${v.district},${v.tehsil},${v.vcName},${v.officer}\n`; });
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url = window.URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = 'Zero_Compliance_Videos_VCs.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
+// ---------- VIDEO + STORY ZIP DOWNLOADS (ADMIN, DATA ARCHIVE) ----------
+async function downloadVideosZip() {
+  const d = document.getElementById('vidZipDistSelect').value;
+  if (!d) return alert('Please select a District first.');
+  document.getElementById('archiveMsg').innerText = 'Generating District Videos ZIP... Videos are large, this may take a few minutes. Please keep this page open.';
+  try {
+    const res = await fetch(`/api/download/videos/zip/district/${encodeURIComponent(d)}`, { headers: newAuthHeaders() });
+    if (!res.ok) throw new Error(await res.text());
+    const blob = await res.blob();
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = `${d}_Videos_Archive.zip`;
+    document.body.appendChild(a); a.click(); a.remove(); window.URL.revokeObjectURL(url);
+    document.getElementById('archiveMsg').innerText = '✅ District Videos ZIP downloaded successfully!';
+  } catch (e) { document.getElementById('archiveMsg').innerText = (e.message || '').includes('No videos') ? '❌ No videos found for this district.' : '❌ Failed to generate Videos ZIP.'; }
+}
+async function downloadOverallVideosZip() {
+  document.getElementById('archiveMsg').innerText = 'Generating Overall Videos ZIP... This may take several minutes. Please keep this page open.';
+  try {
+    const res = await fetch(`/api/download/videos/zip/overall`, { headers: newAuthHeaders() });
+    if (!res.ok) throw new Error(await res.text());
+    const blob = await res.blob();
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = `Overall_Videos_Archive.zip`;
+    document.body.appendChild(a); a.click(); a.remove(); window.URL.revokeObjectURL(url);
+    document.getElementById('archiveMsg').innerText = '✅ Overall Videos ZIP downloaded successfully!';
+  } catch (e) { document.getElementById('archiveMsg').innerText = (e.message || '').includes('No videos') ? '❌ No videos found.' : '❌ Failed to generate Videos ZIP.'; }
+}
+async function downloadStoriesZip() {
+  const d = document.getElementById('storyZipDistSelect').value;
+  if (!d) return alert('Please select a District first.');
+  document.getElementById('archiveMsg').innerText = 'Generating District Success Stories Videos ZIP... may take a few minutes. Please keep this page open.';
+  try {
+    const res = await fetch(`/api/download/stories/zip/district/${encodeURIComponent(d)}`, { headers: newAuthHeaders() });
+    if (!res.ok) throw new Error(await res.text());
+    const blob = await res.blob();
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = `${d}_Success_Stories_Videos.zip`;
+    document.body.appendChild(a); a.click(); a.remove(); window.URL.revokeObjectURL(url);
+    document.getElementById('archiveMsg').innerText = '✅ District Stories ZIP downloaded successfully!';
+  } catch (e) { document.getElementById('archiveMsg').innerText = (e.message || '').includes('No approved stories') ? '❌ No approved stories found for this district.' : '❌ Failed to generate Stories ZIP.'; }
+}
+async function downloadOverallStoriesZip() {
+  document.getElementById('archiveMsg').innerText = 'Generating Overall Success Stories Videos ZIP... may take several minutes. Please keep this page open.';
+  try {
+    const res = await fetch(`/api/download/stories/zip/overall`, { headers: newAuthHeaders() });
+    if (!res.ok) throw new Error(await res.text());
+    const blob = await res.blob();
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = `Overall_Success_Stories_Videos.zip`;
+    document.body.appendChild(a); a.click(); a.remove(); window.URL.revokeObjectURL(url);
+    document.getElementById('archiveMsg').innerText = '✅ Overall Stories ZIP downloaded successfully!';
+  } catch (e) { document.getElementById('archiveMsg').innerText = (e.message || '').includes('No approved stories') ? '❌ No approved stories found.' : '❌ Failed to generate Stories ZIP.'; }
+}
 init();
 </script>
 <script>
