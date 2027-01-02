@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="version" content="2027-01-01-v7">
+<meta name="version" content="2027-01-01-v8">
 <meta name="theme-color" content="#04130d">
 <title>Dashboard | Pak Saaf</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -373,6 +373,15 @@ textarea:focus{border-color:var(--green-primary);box-shadow:0 0 0 3px rgba(25,19
     <a class="nav-item" data-section="story" id="navStory" style="display:none">
       <span class="nav-icon">🌟</span> Success Stories
     </a>
+    <a class="nav-item" data-section="storyanalytics" id="navStoryAnalytics" style="display:none">
+      <span class="nav-icon">⭐</span> Success Stories Analytics
+    </a>
+    <a class="nav-item" data-section="storynoncompliant" id="navStoryZero" style="display:none">
+      <span class="nav-icon">🚫</span> Zero Compliance Success Stories
+    </a>
+    <a class="nav-item" data-section="storymanage" id="navStoryManage" style="display:none">
+      <span class="nav-icon">📚</span> Success Stories Management
+    </a>
   </div>
 
   <div class="nav-section" id="adminSection1">
@@ -720,7 +729,9 @@ textarea:focus{border-color:var(--green-primary);box-shadow:0 0 0 3px rgba(25,19
             <tr>
               <th>Username</th>
               <th>District / Tehsil / VC</th>
-              <th id="statusHeader" style="display:none;">Status (Pairs)</th>
+              <th id="statusHeader" style="display:none;">Images (Pairs)</th>
+              <th id="statusHeaderVideos" style="display:none;">Videos (Date)</th>
+              <th id="statusHeaderStories" style="display:none;">Story Videos</th>
               <th>Action</th>
             </tr>
           </thead>
@@ -897,6 +908,74 @@ textarea:focus{border-color:var(--green-primary);box-shadow:0 0 0 3px rgba(25,19
       <div style="max-height:400px;overflow-y:auto;border:1px solid var(--glass-border);border-radius:10px;">
         <table class="non-compliant-table"><thead><tr><th>District</th><th>Tehsil</th><th>Village Council</th><th>Officer</th></tr></thead><tbody id="videoNonCompliantBody"></tbody></table>
       </div>
+    </div>
+  </div>
+
+  <!-- ============ SUCCESS STORIES ANALYTICS (ADMIN) ============ -->
+  <div class="section" id="section-storyanalytics">
+    <div class="card">
+      <h2>⭐ Success Stories Analytics <span class="count-pill" id="storyAnalyticsScope" style="margin-left:auto;font-size:11px;">All Districts (Global)</span></h2>
+      <div id="storyAnalyticsFilters" style="display:none;flex-wrap:wrap;gap:10px;margin-bottom:12px;align-items:center;">
+        <select id="sa_dist" style="flex:1;min-width:160px;margin-bottom:0;"></select>
+        <select id="sa_tehsil" style="flex:1;min-width:160px;margin-bottom:0;"></select>
+        <select id="sa_vc" style="flex:1;min-width:180px;margin-bottom:0;"></select>
+        <button class="btn" style="width:auto;padding:11px 20px;margin-bottom:0;" onclick="loadStoryAnalytics()">🔍 Apply Filters</button>
+      </div>
+      <p class="filter-hint">District → Tehsil → Village Council. A VC counts as active when it has at least one story (pending or approved). Stories are permanent, max 4 videos per VC.</p>
+      <div class="analytics-row">
+        <div class="stat-box"><h3 id="saTotalVcs">0</h3><p>Total VCs</p></div>
+        <div class="stat-box"><h3 id="saVcsWithStories">0</h3><p>VCs With Stories</p></div>
+        <div class="stat-box"><h3 id="saTotalStories">0</h3><p>Total Stories</p></div>
+        <div class="stat-box"><h3 id="saStoryVideos">0</h3><p>Story Videos Stored</p></div>
+        <div class="stat-box"><h3 id="saPending">0</h3><p>Pending Approval</p></div>
+      </div>
+      <div class="chart-container"><canvas id="storyChart"></canvas></div>
+      <p style="font-size:12px;color:var(--text-mute);margin-top:10px;">Stories submitted per working day (last 6 working days, PKT).</p>
+    </div>
+  </div>
+
+  <!-- ============ ZERO COMPLIANCE SUCCESS STORIES (ADMIN) ============ -->
+  <div class="section" id="section-storynoncompliant">
+    <div class="card non-compliant-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px;margin-bottom:12px;">
+        <h2 style="margin:0;color:var(--red-alert);" id="storyZeroTitle">🚫 Zero Compliance Success Stories</h2>
+        <span class="count-pill" id="storyZeroScope" style="font-size:11px;">All Districts</span>
+      </div>
+      <p style="color:var(--text-soft);font-size:13px;margin-bottom:12px;">These VCs have not submitted any success story yet (no pending or approved story).</p>
+      <div id="storyZeroFilters" style="display:none;flex-wrap:wrap;gap:10px;margin-bottom:12px;align-items:center;">
+        <select id="sn_dist" onchange="onStoryZeroDistrictChange()" style="flex:1;min-width:180px;margin-bottom:0;"></select>
+        <select id="sn_tehsil" onchange="loadStoryNonCompliant()" style="flex:1;min-width:180px;margin-bottom:0;"></select>
+        <button class="btn" style="width:auto;padding:11px 20px;margin-bottom:0;" onclick="loadStoryNonCompliant()">🔍 Apply Filters</button>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;flex-wrap:wrap;gap:10px;">
+        <h3 id="storyZeroCount" style="margin:0;font-size:16px;color:var(--text-bright);">Total: 0 VCs</h3>
+        <button class="btn-red" style="width:auto;padding:9px 16px;font-size:12px;" onclick="downloadStoryNonCompliantCSV()">⬇ Export CSV</button>
+      </div>
+      <div style="max-height:400px;overflow-y:auto;border:1px solid var(--glass-border);border-radius:10px;">
+        <table class="non-compliant-table"><thead><tr><th>District</th><th>Tehsil</th><th>Village Council</th><th>Officer</th></tr></thead><tbody id="storyZeroBody"><tr><td colspan="4" style="color:var(--text-mute)">Select filters and click Apply Filters.</td></tr></tbody></table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ SUCCESS STORIES MANAGEMENT (ADMIN) ============ -->
+  <div class="section" id="section-storymanage">
+    <div class="card">
+      <h2>📚 Success Stories Management</h2>
+      <p style="color:var(--text-soft);font-size:13px;margin-bottom:12px;">All stories grouped by Village Council, thumbnails 4 per row. Approve to publish; Reject deletes the videos permanently and tells the VC to upload another one.</p>
+      <div id="storyManageFilters" style="display:none;flex-wrap:wrap;gap:10px;margin-bottom:12px;align-items:center;">
+        <select id="sm_dist" style="flex:1;min-width:160px;margin-bottom:0;"></select>
+        <select id="sm_tehsil" style="flex:1;min-width:160px;margin-bottom:0;"></select>
+        <select id="sm_vc" style="flex:1;min-width:180px;margin-bottom:0;"></select>
+        <select id="sm_status" style="flex:1;min-width:150px;margin-bottom:0;" onchange="loadStoryManage()">
+          <option value="">All Statuses</option>
+          <option value="pending">Pending</option>
+          <option value="approved">Approved</option>
+          <option value="rejected">Rejected</option>
+        </select>
+        <button class="btn" style="width:auto;padding:11px 20px;margin-bottom:0;" onclick="loadStoryManage()">🔍 Load Stories</button>
+      </div>
+      <p class="filter-hint">District → Tehsil → Village Council → Status. Select at least a District (or a VC) to load.</p>
+      <div id="storyManageList"><p style="color:var(--text-soft);font-size:13px;">Select filters and click Load Stories.</p></div>
     </div>
   </div>
 
@@ -1160,6 +1239,11 @@ async function init() {
     bindCascade('a', loadAnalytics);
     bindCascade('va', loadVideoAnalytics);
     bindCascade('vm', loadVideoManage);
+    bindCascade('sa', loadStoryAnalytics);
+    bindCascade('sm', loadStoryManage);
+    // Zero Compliance Stories: District → Tehsil only (stories are permanent, no date / VC level)
+    const snDist = document.getElementById('sn_dist');
+    if (snDist) { fillDistrictOptions(snDist, 'All Districts'); onStoryZeroDistrictChange(); }
 
     // Populate VC datalist for search (used by Story Approvals)
     let vcListHtml = '';
@@ -1537,9 +1621,19 @@ async function loadUsers() {
   const res = await fetch(`/api/users/paginated?page=${currentUserPage}&search=${search}&date=${dateFilter}`, { headers: { 'Authorization': 'Bearer ' + token } });
   const data = await res.json();
   document.getElementById('statusHeader').style.display = dateFilter ? 'table-cell' : 'none';
+  document.getElementById('statusHeaderVideos').style.display = dateFilter ? 'table-cell' : 'none';
+  document.getElementById('statusHeaderStories').style.display = dateFilter ? 'table-cell' : 'none';
   userTableBody.innerHTML = data.users.map(u => {
     let statusHtml = '';
-    if (dateFilter) { const pairs = u.uploadedPairs || 0; const color = pairs === 4 ? '#2bff9a' : (pairs > 0 ? '#ffd76b' : '#ff5a6e'); statusHtml = `<td style="color:${color};font-weight:700;">${pairs}/4 Pairs</td>`; }
+    const color = (n, max) => n >= max ? '#2bff9a' : (n > 0 ? '#ffd76b' : '#ff5a6e');
+    if (dateFilter) {
+      const pairs = u.uploadedPairs || 0;
+      const vids = u.uploadedVideos || 0;
+      const stv = u.storyVideos || 0;
+      statusHtml = `<td style="color:${color(pairs, 4)};font-weight:700;">${pairs}/4 Pairs</td>`
+        + `<td style="color:${color(vids, 4)};font-weight:700;">${vids}/4 Videos</td>`
+        + `<td style="color:${color(stv, 1)};font-weight:700;">${stv}/4 Videos</td>`;
+    }
     return `<tr><td style="color:var(--green-glow);font-weight:600;font-family:monospace;">${u.username}</td><td>${u.district} / ${u.tehsil || ''} / ${u.vcName || ''}</td>${statusHtml}<td><button class="btn-gold" style="width:auto;padding:6px 10px;font-size:11px;margin-right:5px;" onclick="resetPass('${u._id}')">🔑 Reset</button><button class="btn-red" style="width:auto;padding:6px 10px;font-size:11px;" onclick="deleteUser('${u._id}')">🗑 Delete</button></td></tr>`;
   }).join('');
   document.getElementById('paginationInfo').innerText = `Page ${data.currentPage} of ${data.totalPages} (${data.totalUsers} Total Users)`;
@@ -1621,6 +1715,9 @@ sectionTitles.approvals = ['Story Approvals', 'Pending / Approved / Rejected · 
 sectionTitles.videoanalytics = ['Video Analytics', 'Daily video compliance · 4 videos/day = compliant'];
 sectionTitles.videomanage = ['Video Management', 'Browse VC videos (6-day window) · play or delete · 4 per row'];
 sectionTitles.videononcompliant = ['Zero Compliance Videos', 'VCs that did not upload all 4 videos on the selected date'];
+sectionTitles.storyanalytics = ['Success Stories Analytics', 'VCs with stories, videos stored, pending approvals · District / Tehsil / VC filters'];
+sectionTitles.storynoncompliant = ['Zero Compliance Success Stories', 'VCs that have not submitted any success story'];
+sectionTitles.storymanage = ['Success Stories Management', 'Browse stories by VC · approve, reject (videos deleted, VC notified)'];
 
 const NEW_VIDEO_MAX_MB = 20;
 const NEW_VIDEO_MAX_SEC = 120;
@@ -1642,6 +1739,12 @@ if (userRole === 'admin') {
   document.getElementById('navStory').style.display = 'flex';      // admin publishes stories for any VC (auto-approved)
   document.getElementById('navVideoManage').style.display = 'flex';
   document.getElementById('navVideoNonCompliant').style.display = 'flex';
+  document.getElementById('navStoryAnalytics').style.display = 'flex';
+  document.getElementById('navStoryZero').style.display = 'flex';
+  document.getElementById('navStoryManage').style.display = 'flex';
+  document.getElementById('storyAnalyticsFilters').style.display = 'flex';
+  document.getElementById('storyZeroFilters').style.display = 'flex';
+  document.getElementById('storyManageFilters').style.display = 'flex';
   const intro = document.getElementById('storyIntroText');
   if (intro) intro.innerText = 'Publish a success story on behalf of any Village Council. Attach short videos (max 4 per VC in total). Admin stories are published immediately.';
   const msc = document.getElementById('myStoriesCard');
@@ -1652,7 +1755,7 @@ if (userRole === 'admin') {
 }
 
 // Lazy-load wiring for the new panels (separate listeners — existing handler untouched)
-const newPanelLoaders = { video: loadVideoPanel, story: function () { loadMyStories(); loadStoryUsage(); }, approvals: loadPendingStories, videoanalytics: loadVideoAnalytics, videomanage: loadVideoManage, videononcompliant: loadVideoNonCompliant };
+const newPanelLoaders = { video: loadVideoPanel, story: function () { loadMyStories(); loadStoryUsage(); }, approvals: loadPendingStories, videoanalytics: loadVideoAnalytics, videomanage: loadVideoManage, videononcompliant: loadVideoNonCompliant, storyanalytics: loadStoryAnalytics, storynoncompliant: loadStoryNonCompliant, storymanage: loadStoryManage };
 document.querySelectorAll('.nav-item[data-section]').forEach(item => {
   const loader = newPanelLoaders[item.dataset.section];
   if (loader) item.addEventListener('click', () => loader());
@@ -2265,7 +2368,10 @@ async function loadVideoManage() {
       html += `<div style="border:1px solid var(--glass-border);border-radius:10px;margin-bottom:15px;padding:15px;background:rgba(0,0,0,0.2);">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
           <div><strong style="color:var(--gold-soft);">${escapeHtml(e.vcName || '')}</strong> <span style="color:var(--text-mute);font-size:12px;">· ${escapeHtml(e.tehsil || '')} · ${escapeHtml(e.district || '')} · ${fmtDateSlash(e.date)}</span></div>
-          <span class="count-pill">${(e.videos || []).length} video(s)</span>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="count-pill">${(e.videos || []).length} video(s)</span>
+            <button class="btn-red" style="width:auto;padding:6px 12px;font-size:12px;" onclick="deleteVideoDay('${e._id}', ${((e.videos || []).length)}, '${fmtDateSlash(e.date)}')">🗑 Delete all ${((e.videos || []).length)} videos of this date</button>
+          </div>
         </div>
         <div class="thumb-row">`;
       (e.videos || []).forEach(v => {
@@ -2303,6 +2409,157 @@ function downloadVideoNonCompliantCSV() {
   const url = window.URL.createObjectURL(blob);
   const a = document.createElement('a'); a.href = url; a.download = 'Zero_Compliance_Videos_VCs.csv';
   document.body.appendChild(a); a.click(); a.remove();
+}
+
+// Delete ALL videos of one date (Video Management) — one button instead of 4 single deletes
+async function deleteVideoDay(entryId, count, dateLabel) {
+  if (!confirm(`Delete all ${count} video(s) of ${dateLabel} for this Village Council? They are removed from storage immediately.`)) return;
+  try {
+    const res = await fetch(`/api/videoentry/${entryId}`, { method: 'DELETE', headers: newAuthHeaders() });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) { showToast(data.msg || 'Could not delete this date.', 'err'); return alert(data.msg || 'Could not delete this date.'); }
+    showToast(data.msg || `${count} video(s) deleted.`, 'ok');
+  } catch (e) { return alert('Could not delete this date.'); }
+  loadVideoManage();
+}
+
+// ---------- SUCCESS STORIES ANALYTICS (admin · District → Tehsil → VC filters) ----------
+let storyChartInstance = null;
+async function loadStoryAnalytics() {
+  let url = '/api/stats/stories';
+  if (userRole === 'admin') {
+    const qs = cascadeParams('sa').toString();
+    if (qs) url += '?' + qs;
+    document.getElementById('storyAnalyticsScope').innerText = cascadeLabel('sa');
+  }
+  try {
+    const res = await fetch(url, { headers: newAuthHeaders() });
+    const d = await res.json();
+    document.getElementById('saTotalVcs').innerText = d.totalVcs;
+    document.getElementById('saVcsWithStories').innerText = d.vcsWithStories;
+    document.getElementById('saTotalStories').innerText = d.totalStories;
+    document.getElementById('saStoryVideos').innerText = d.storyVideos;
+    document.getElementById('saPending').innerText = d.pending;
+    if (storyChartInstance) storyChartInstance.destroy();
+    storyChartInstance = new Chart(document.getElementById('storyChart').getContext('2d'), {
+      type: 'bar',
+      data: { labels: d.chartLabels, datasets: [{ label: 'Stories submitted', data: d.chartData, backgroundColor: '#2bff9a', borderRadius: 6, borderSkipped: false }] },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        layout: { padding: { top: 20 } },
+        plugins: { legend: { display: false }, tooltip: { backgroundColor: 'rgba(4,19,13,0.95)', titleColor: '#2bff9a', bodyColor: '#f3fff8', borderColor: '#19c37d', borderWidth: 1, callbacks: { label: function (c) { return c.raw + ' stor' + (c.raw === 1 ? 'y' : 'ies') + ' submitted'; } } } },
+        scales: {
+          y: { beginAtZero: true, ticks: { color: '#a7c4b6', precision: 0, font: { family: 'Inter', size: 11 } }, grid: { color: 'rgba(255,255,255,0.05)' } },
+          x: { ticks: { color: '#a7c4b6', font: { family: 'Inter', size: 11 } }, grid: { display: false } }
+        }
+      }
+    });
+  } catch (e) { /* silent */ }
+}
+
+// ---------- ZERO COMPLIANCE SUCCESS STORIES (admin · District → Tehsil) ----------
+let storyZeroData = [];
+function onStoryZeroDistrictChange() {
+  const d = document.getElementById('sn_dist').value;
+  const t = document.getElementById('sn_tehsil');
+  fillTehsilOptions(t, d, 'All Tehsils');
+  loadStoryNonCompliant();
+}
+async function loadStoryNonCompliant() {
+  const d = document.getElementById('sn_dist').value;
+  const t = document.getElementById('sn_tehsil').value;
+  const p = new URLSearchParams();
+  if (d) p.set('district', d);
+  if (t) p.set('tehsil', t);
+  const qs = p.toString();
+  document.getElementById('storyZeroScope').innerText = t ? (t + ' · all VCs') : (d ? (d + ' · all VCs') : 'All Districts');
+  document.getElementById('storyZeroBody').innerHTML = '<tr><td colspan="4" style="color:var(--text-mute)">Loading…</td></tr>';
+  try {
+    const res = await fetch('/api/stats/storynoncompliant' + (qs ? '?' + qs : ''), { headers: newAuthHeaders() });
+    const data = await res.json();
+    storyZeroData = data.villages || [];
+    document.getElementById('storyZeroCount').innerText = `Total: ${data.count} VCs without a story · ${data.withStories} of ${data.total} VCs have one`;
+    document.getElementById('storyZeroBody').innerHTML = storyZeroData.length
+      ? storyZeroData.map(v => `<tr><td>${escapeHtml(v.district)}</td><td>${escapeHtml(v.tehsil)}</td><td>${escapeHtml(v.vcName)}</td><td>${escapeHtml(v.officer)}</td></tr>`).join('')
+      : '<tr><td colspan="4" style="color:var(--green-glow)">Every VC in this scope has at least one story.</td></tr>';
+  } catch (e) {
+    document.getElementById('storyZeroBody').innerHTML = '<tr><td colspan="4" style="color:var(--red-soft)">Could not load.</td></tr>';
+  }
+}
+function downloadStoryNonCompliantCSV() {
+  let csv = 'District,Tehsil,Village Council,Assigned Officer\n';
+  storyZeroData.forEach(v => { csv += `"${v.district}","${v.tehsil}","${v.vcName}","${v.officer}"\n`; });
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url = window.URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = 'Zero_Compliance_Success_Stories_VCs.csv';
+  document.body.appendChild(a); a.click(); a.remove(); window.URL.revokeObjectURL(url);
+}
+
+// ---------- SUCCESS STORIES MANAGEMENT (admin · grouped by VC · approve / reject / reject all) ----------
+async function loadStoryManage() {
+  const listEl = document.getElementById('storyManageList');
+  const status = document.getElementById('sm_status').value;
+  const p = cascadeParams('sm');
+  if (status) p.set('status', status);
+  if (!p.toString() || (!p.get('district') && !p.get('vcId') && !p.get('tehsil'))) {
+    listEl.innerHTML = '<p style="color:var(--text-soft);font-size:13px;">Select at least a District (or a Village Council) and click Load Stories.</p>';
+    return;
+  }
+  listEl.innerHTML = '<p style="color:var(--text-soft);font-size:13px;">Loading stories…</p>';
+  try {
+    const res = await fetch('/api/stories/all?' + p.toString(), { headers: newAuthHeaders() });
+    if (!res.ok) { listEl.innerHTML = '<p style="color:var(--red-soft);font-size:13px;">Could not load stories.</p>'; return; }
+    const stories = await res.json();
+    if (!Array.isArray(stories) || stories.length === 0) { listEl.innerHTML = '<p style="color:var(--text-soft);font-size:13px;">No stories found for this selection.</p>'; return; }
+    resetDashVideos();
+    const groups = {};
+    stories.forEach(s => { const k = String(s.vcId || s.vcName || 'vc'); if (!groups[k]) groups[k] = { vcId: s.vcId, vcName: s.vcName || '', district: s.district || '', tehsil: s.tehsil || '', items: [] }; groups[k].items.push(s); });
+    let html = `<p style="font-size:12px;color:var(--text-mute);margin-bottom:12px;">${Object.keys(groups).length} VC(s) · ${stories.length} stories · thumbnails 4 per row</p>`;
+    Object.values(groups).forEach(g => {
+      const open = g.items.filter(s => s.status !== 'rejected').length;
+      html += `<div style="border:1px solid var(--glass-border);border-radius:10px;margin-bottom:15px;padding:15px;background:rgba(0,0,0,0.2);">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <div><strong style="color:var(--gold-soft);">${escapeHtml(g.vcName || '—')}</strong> <span style="color:var(--text-mute);font-size:12px;">· ${escapeHtml(g.tehsil)} · ${escapeHtml(g.district)}</span></div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="count-pill">${g.items.length} stor${g.items.length === 1 ? 'y' : 'ies'} · ${open} active</span>
+            ${open ? `<button class="btn-red" style="width:auto;padding:6px 12px;font-size:12px;" onclick="rejectAllStories('${g.vcId}', ${open}, '${escapeHtml(g.vcName || 'this VC')}')">🚫 Reject all ${open} stories of this VC</button>` : ''}
+          </div>
+        </div>`;
+      g.items.forEach(s => {
+        const when = s.submittedAt ? new Date(s.submittedAt).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : '';
+        const thumbs = (Array.isArray(s.videos) ? s.videos : []).map(v => miniVideoHtml(v, { title: s.title || 'Story video' })).join('');
+        const actions = [];
+        if (s.status === 'pending') actions.push(`<button class="btn" style="width:auto;padding:7px 14px;font-size:12px;" onclick="reviewStoryFrom('${s._id}','approve','manage')">✅ Approve</button>`);
+        if (s.status === 'pending' || s.status === 'approved') actions.push(`<button class="btn btn-red" style="width:auto;padding:7px 14px;font-size:12px;" onclick="reviewStoryFrom('${s._id}','reject','manage')">❌ Reject</button>`);
+        html += `<div style="margin-top:12px;padding:10px 12px;border:1px solid var(--glass-border);border-radius:10px;background:rgba(0,0,0,0.15);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div style="min-width:0;"><strong style="color:var(--text-bright);">${escapeHtml(s.title || 'Untitled')}</strong> <span style="color:var(--text-mute);font-size:12px;">· ${when} · 👤 ${escapeHtml(s.officerName || '')}</span></div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">${storyStatusChip(s.status)}${actions.join('')}</div>
+          </div>
+          ${s.status === 'rejected' ? '<div style="font-size:12px;color:var(--red-soft);margin-top:6px;">Rejected — videos deleted permanently; the VC account was notified to upload another one.</div>' : ''}
+          ${thumbs ? `<div class="thumb-row" style="margin-top:10px;">${thumbs}</div>` : ''}
+        </div>`;
+      });
+      html += `</div>`;
+    });
+    listEl.innerHTML = html;
+  } catch (e) {
+    listEl.innerHTML = '<p style="color:var(--red-soft);font-size:13px;">Could not load stories.</p>';
+  }
+}
+async function reviewStoryFrom(id, action, from) {
+  await reviewStory(id, action);
+  if (from === 'manage') loadStoryManage(); else loadPendingStories();
+}
+async function rejectAllStories(vcId, count, vcName) {
+  if (!confirm(`Reject all ${count} active story(ies) of ${vcName}? Their videos are deleted permanently and the VC account is told to upload another one.`)) return;
+  try {
+    const res = await fetch('/api/stories/reject-all', { method: 'POST', headers: newAuthHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ vcId }) });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) return showToast(data.msg || 'Could not reject the stories.', 'err');
+    showToast(data.msg || 'Stories rejected.', 'warn');
+  } catch (e) { return showToast('Could not reject the stories.', 'err'); }
+  loadStoryManage();
 }
 
 // ---------- VIDEO + STORY ZIP DOWNLOADS (ADMIN, DATA ARCHIVE) ----------

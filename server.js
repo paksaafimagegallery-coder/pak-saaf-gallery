@@ -305,15 +305,27 @@ app.get('/api/users/paginated', auth, async (req, res) => {
     // Use .lean() so we can attach a dynamic upload status to the user objects
     const users = await User.find(query).select('-password').skip((page - 1) * limit).limit(limit).lean();
     
-    // NEW: If a date is selected, fetch the upload count for these 50 users on that date
+    // NEW: If a date is selected, fetch the upload status for these 50 users on that date:
+    // images (pairs), videos (of that date) and story videos (permanent, max 4 per VC)
     if (dateFilter && users.length > 0) {
       const vcIds = users.map(u => u.vcId).filter(id => id);
       const entries = await DateEntry.find({ vcId: { $in: vcIds }, date: dateFilter });
       const entryMap = {};
       entries.forEach(e => entryMap[e.vcId.toString()] = e.pairs.length);
-      
+
+      const videoEntries = await VideoEntry.find({ vcId: { $in: vcIds }, date: dateFilter });
+      const videoMap = {};
+      videoEntries.forEach(e => videoMap[e.vcId.toString()] = e.videos.length);
+
+      const storyDocs = await Story.find({ vcId: { $in: vcIds }, status: { $ne: 'rejected' } }).select('vcId videos');
+      const storyMap = {};
+      storyDocs.forEach(s => { storyMap[String(s.vcId)] = (storyMap[String(s.vcId)] || 0) + ((s.videos || []).length); });
+
       users.forEach(u => {
-        u.uploadedPairs = u.vcId ? (entryMap[u.vcId.toString()] || 0) : 0;
+        const key = u.vcId ? u.vcId.toString() : '';
+        u.uploadedPairs = key ? (entryMap[key] || 0) : 0;
+        u.uploadedVideos = key ? (videoMap[key] || 0) : 0;
+        u.storyVideos = key ? (storyMap[key] || 0) : 0;
       });
     }
     
@@ -1203,6 +1215,27 @@ app.delete('/api/video/:videoId', auth, async (req, res) => {
   } catch (e) { res.status(500).json({ msg: e.message }); }
 });
 
+// Delete ALL videos of one date for one VC — admin for any VC, officer for their OWN VC (inside the 6-day window)
+app.delete('/api/videoentry/:entryId', auth, async (req, res) => {
+  try {
+    const entry = await VideoEntry.findById(req.params.entryId);
+    if (!entry) return res.status(404).json({ msg: 'Not found' });
+    if (req.user.role !== 'admin') {
+      if (String(entry.vcId || '') !== String(req.user.vcId || '')) return res.status(403).json({ msg: 'Not your VC' });
+      if (!getRecentPakistanDates(6).includes(entry.date)) return res.status(403).json({ msg: 'This date is outside the 6-day window' });
+    }
+    for (const vid of entry.videos) {
+      try {
+        if (vid.key) await s3.send(new DeleteObjectCommand({ Bucket: process.env.R2_BUCKET_NAME, Key: vid.key }));
+        if (vid.thumbKey) await s3.send(new DeleteObjectCommand({ Bucket: process.env.R2_BUCKET_NAME, Key: vid.thumbKey }));
+      } catch (e) { console.error('R2 delete error:', e.message); }
+    }
+    const n = entry.videos.length;
+    await VideoEntry.findByIdAndDelete(entry._id);
+    res.json({ msg: `${n} video(s) of ${entry.date} deleted` });
+  } catch (e) { res.status(500).json({ msg: e.message }); }
+});
+
 // Public: all videos of one VC (only within 6-working-day retention)
 app.get('/api/videos/vc/:vcId', async (req, res) => {
   try {
@@ -1321,6 +1354,55 @@ app.get('/api/stats/videononcompliant', auth, async (req, res) => {
       district: v.District, tehsil: v.Tehsil, vcName: v['Village Councils'], officer: officerMap[v._id] || 'No Account'
     }));
     res.json({ count: result.length, villages: result, date: selectedDate });
+  } catch (e) { res.status(500).json({ msg: 'Failed' }); }
+});
+
+// --- SUCCESS STORIES ANALYTICS (admin · District / Tehsil / VC filters) ---
+// Stories are permanent: a VC counts as "active" when it has at least one story that is not rejected.
+app.get('/api/stats/stories', auth, async (req, res) => {
+  try {
+    const targetVcId = req.user.role === 'admin' ? (req.query.vcId || null) : req.user.vcId;
+    let scopeVcIds = null;
+    if (req.user.role === 'admin' && !targetVcId && (req.query.district || req.query.tehsil)) {
+      const vm = {};
+      if (req.query.district) vm.District = req.query.district;
+      if (req.query.tehsil) vm.Tehsil = req.query.tehsil;
+      scopeVcIds = (await Village.find(vm).distinct('_id')).map(String);
+    }
+    const inScope = (id) => !scopeVcIds || scopeVcIds.includes(String(id));
+    const q = targetVcId ? { vcId: targetVcId } : {};
+    const stories = (await Story.find(q)).filter(s => inScope(s.vcId));
+    const active = stories.filter(s => s.status !== 'rejected');
+    const totalVcs = targetVcId ? 1 : (scopeVcIds ? scopeVcIds.length : await Village.countDocuments());
+    const vcsWithStories = new Set(active.map(s => String(s.vcId))).size;
+    const storyVideos = active.reduce((n, s) => n + (Array.isArray(s.videos) ? s.videos.length : 0), 0);
+    const pending = active.filter(s => s.status === 'pending').length;
+    const approved = active.filter(s => s.status === 'approved').length;
+    const recentDates = getRecentPakistanDates(6);
+    const chartLabels = [], chartData = [];
+    for (const d of recentDates) {
+      chartLabels.push(fmtDateLabel(d));
+      chartData.push(active.filter(s => getPakistanDateString(new Date(s.submittedAt || Date.now())) === d).length);
+    }
+    res.json({ totalVcs, vcsWithStories, totalStories: active.length, storyVideos, pending, approved, chartLabels, chartData });
+  } catch (e) { res.status(500).json({ msg: 'Story stats failed' }); }
+});
+
+// --- ZERO COMPLIANCE SUCCESS STORIES (admin · VCs without any story · District / Tehsil filters) ---
+app.get('/api/stats/storynoncompliant', auth, async (req, res) => {
+  if (req.user.role !== 'admin') return res.status(403).json({ msg: 'Admin only' });
+  try {
+    const vm = {};
+    if (req.query.district) vm.District = req.query.district;
+    if (req.query.tehsil) vm.Tehsil = req.query.tehsil;
+    const villages = await Village.find(vm).sort({ District: 1, Tehsil: 1, 'Village Councils': 1 });
+    const withStories = new Set((await Story.find({ status: { $ne: 'rejected' } }).select('vcId')).map(s => String(s.vcId)));
+    const zero = villages.filter(v => !withStories.has(String(v._id)));
+    const officers = await User.find({ vcId: { $in: zero.map(v => v._id) } });
+    const officerMap = {};
+    officers.forEach(o => officerMap[String(o.vcId)] = o.username);
+    const result = zero.map(v => ({ district: v.District, tehsil: v.Tehsil, vcName: v['Village Councils'], officer: officerMap[String(v._id)] || 'No Account' }));
+    res.json({ count: result.length, total: villages.length, withStories: villages.length - result.length, villages: result });
   } catch (e) { res.status(500).json({ msg: 'Failed' }); }
 });
 
@@ -1585,6 +1667,27 @@ app.post('/api/stories/:id/review', auth, async (req, res) => {
     story.reviewedBy = req.user.id;
     await story.save();
     res.json({ msg: 'Story approved - now public' });
+  } catch (e) { res.status(500).json({ msg: e.message }); }
+});
+
+// Admin: reject ALL stories of one VC at once (videos deleted permanently, VC gets the "upload another one" notice)
+app.post('/api/stories/reject-all', auth, async (req, res) => {
+  try {
+    if (req.user.role !== 'admin') return res.status(403).json({ msg: 'Admin only' });
+    const vcId = req.body && req.body.vcId;
+    if (!vcId || !mongoose.Types.ObjectId.isValid(String(vcId))) return res.status(400).json({ msg: 'vcId required' });
+    const stories = await Story.find({ vcId, status: { $ne: 'rejected' } });
+    for (const story of stories) {
+      for (const v of (story.videos || [])) {
+        try { if (v.key) await s3.send(new DeleteObjectCommand({ Bucket: process.env.R2_BUCKET_NAME, Key: v.key })); } catch (e) {}
+        try { if (v.thumbKey) await s3.send(new DeleteObjectCommand({ Bucket: process.env.R2_BUCKET_NAME, Key: v.thumbKey })); } catch (e) {}
+      }
+      for (const p of (story.photos || [])) { try { await cloudinary.uploader.destroy(p.publicId); } catch (e) {} }
+      story.status = 'rejected'; story.videos = []; story.photos = [];
+      story.reviewedAt = new Date(); story.reviewedBy = req.user.id;
+      await story.save();
+    }
+    res.json({ msg: `${stories.length} story(ies) rejected — videos deleted permanently, the VC account was notified.` });
   } catch (e) { res.status(500).json({ msg: e.message }); }
 });
 
