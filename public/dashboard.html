@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="version" content="2027-01-01-v8">
+<meta name="version" content="2027-01-01-v9">
 <meta name="theme-color" content="#04130d">
 <title>Dashboard | Pak Saaf</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -294,6 +294,16 @@ textarea:focus{border-color:var(--green-primary);box-shadow:0 0 0 3px rgba(25,19
 @media(max-width:1000px){#approvalFilterRow{grid-template-columns:repeat(2,1fr) !important}}
 @media(max-width:560px){#approvalFilterRow{grid-template-columns:1fr !important}}
 .thumb-row.auto{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}
+/* Story Management: one row of thumbnails per VC (like Video Management) with hover ✓ / ✗ and a title caption */
+.mini-wrap{min-width:0}
+.mini-video.pending{border-color:rgba(244,183,64,0.75)}
+.mini-video.approved{border-color:rgba(25,195,125,0.75)}
+.mini-video .acts{position:absolute;top:6px;right:6px;display:flex;gap:4px;opacity:0;transition:opacity 0.2s}
+.mini-video:hover .acts{opacity:1}
+.mini-video .acts button{width:26px;height:26px;border-radius:8px;border:none;cursor:pointer;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,0.4)}
+.mini-video .acts .ok{background:rgba(25,195,125,0.95);color:#04130d}
+.mini-video .acts .no{background:rgba(204,48,70,0.95);color:#fff}
+.mini-cap{font-size:11px;color:var(--text-soft);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pair-file-btn.before{background:linear-gradient(135deg,#ff5a6e,#cc3046);color:#fff;box-shadow:0 4px 14px rgba(255,90,110,0.25)}
 .pair-file-btn.after{background:linear-gradient(135deg,var(--green-primary),var(--green-deep));color:#04130d;box-shadow:0 4px 14px rgba(25,195,125,0.25)}
 .pair-file-name{flex:1;min-width:120px;font-size:12px;color:var(--text-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -515,17 +525,23 @@ textarea:focus{border-color:var(--green-primary);box-shadow:0 0 0 3px rgba(25,19
   <!-- ============ NON-COMPLIANT SECTION ============ -->
   <div class="section" id="section-noncompliant">
     <div class="card non-compliant-card">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px;margin-bottom:15px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px;margin-bottom:12px;">
         <h2 style="margin:0;color:var(--red-alert);" id="nonCompliantTitle">🚨 Zero Compliance Images</h2>
-        <select id="nonCompliantDateSelect" onchange="loadNonCompliant()" style="width:auto;margin:0;padding:8px 14px;border:1px solid var(--red-alert);border-radius:8px;background:rgba(255,90,110,0.1);color:var(--red-alert);font-weight:600;"></select>
+        <span class="count-pill" id="nonCompliantScope" style="font-size:11px;">No scope selected</span>
       </div>
-      <p style="color:var(--text-soft);font-size:13px;margin-bottom:15px;">The following VCs have NOT completed their 4 pairs for the selected date.</p>
+      <p style="color:var(--text-soft);font-size:13px;margin-bottom:12px;">VCs that have NOT completed their 4 pairs for the selected date. Choose a District (or All Districts), a Tehsil if needed, then click Apply Filters — nothing is loaded before that.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;align-items:center;">
+        <select id="nc_dist" onchange="onZeroDistrictChange('nc')" style="flex:1;min-width:190px;margin-bottom:0;"></select>
+        <select id="nc_tehsil" style="flex:1;min-width:160px;margin-bottom:0;"></select>
+        <select id="nonCompliantDateSelect" style="flex:1;min-width:170px;margin-bottom:0;"></select>
+        <button class="btn" style="width:auto;padding:11px 20px;margin-bottom:0;" onclick="loadNonCompliant()">🔍 Apply Filters</button>
+      </div>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;flex-wrap:wrap;gap:10px;">
         <h3 id="nonCompliantCount" style="margin:0;font-size:16px;color:var(--text-bright);">Total: 0 VCs</h3>
         <button class="btn-red" style="width:auto;padding:9px 16px;font-size:12px;" onclick="downloadNonCompliantCSV()">⬇ Export Slackers CSV</button>
       </div>
       <div style="max-height:400px;overflow-y:auto;border:1px solid var(--glass-border);border-radius:10px;">
-        <table class="non-compliant-table"><thead><tr><th>District</th><th>Tehsil</th><th>Village Council</th><th>Officer</th></tr></thead><tbody id="nonCompliantBody"></tbody></table>
+        <table class="non-compliant-table"><thead><tr><th>District</th><th>Tehsil</th><th>Village Council</th><th>Officer</th></tr></thead><tbody id="nonCompliantBody"><tr><td colspan="4" style="color:var(--text-mute)">Select a District (or All Districts) and click Apply Filters.</td></tr></tbody></table>
       </div>
     </div>
   </div>
@@ -896,17 +912,23 @@ textarea:focus{border-color:var(--green-primary);box-shadow:0 0 0 3px rgba(25,19
   <!-- ============ ZERO COMPLIANCE VIDEOS SECTION (ADMIN) ============ -->
   <div class="section" id="section-videononcompliant">
     <div class="card non-compliant-card">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px;margin-bottom:15px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px;margin-bottom:12px;">
         <h2 style="margin:0;color:var(--red-alert);" id="videoNonCompliantTitle">🚨 Zero Compliance Videos</h2>
-        <select id="videoNonCompliantDateSelect" onchange="loadVideoNonCompliant()" style="width:auto;margin:0;padding:8px 14px;border:1px solid var(--red-alert);border-radius:8px;background:rgba(255,90,110,0.1);color:var(--red-alert);font-weight:600;"></select>
+        <span class="count-pill" id="videoNonCompliantScope" style="font-size:11px;">No scope selected</span>
       </div>
-      <p style="color:var(--text-soft);font-size:13px;margin-bottom:15px;">The following VCs have NOT uploaded all 4 videos for the selected date.</p>
+      <p style="color:var(--text-soft);font-size:13px;margin-bottom:12px;">VCs that have NOT uploaded all 4 videos for the selected date. Choose a District (or All Districts), a Tehsil if needed, then click Apply Filters — nothing is loaded before that.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;align-items:center;">
+        <select id="vnc_dist" onchange="onZeroDistrictChange('vnc')" style="flex:1;min-width:190px;margin-bottom:0;"></select>
+        <select id="vnc_tehsil" style="flex:1;min-width:160px;margin-bottom:0;"></select>
+        <select id="videoNonCompliantDateSelect" style="flex:1;min-width:170px;margin-bottom:0;"></select>
+        <button class="btn" style="width:auto;padding:11px 20px;margin-bottom:0;" onclick="loadVideoNonCompliant()">🔍 Apply Filters</button>
+      </div>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;flex-wrap:wrap;gap:10px;">
         <h3 id="videoNonCompliantCount" style="margin:0;font-size:16px;color:var(--text-bright);">Total: 0 VCs</h3>
         <button class="btn-red" style="width:auto;padding:9px 16px;font-size:12px;" onclick="downloadVideoNonCompliantCSV()">⬇ Export CSV</button>
       </div>
       <div style="max-height:400px;overflow-y:auto;border:1px solid var(--glass-border);border-radius:10px;">
-        <table class="non-compliant-table"><thead><tr><th>District</th><th>Tehsil</th><th>Village Council</th><th>Officer</th></tr></thead><tbody id="videoNonCompliantBody"></tbody></table>
+        <table class="non-compliant-table"><thead><tr><th>District</th><th>Tehsil</th><th>Village Council</th><th>Officer</th></tr></thead><tbody id="videoNonCompliantBody"><tr><td colspan="4" style="color:var(--text-mute)">Select a District (or All Districts) and click Apply Filters.</td></tr></tbody></table>
       </div>
     </div>
   </div>
@@ -939,12 +961,12 @@ textarea:focus{border-color:var(--green-primary);box-shadow:0 0 0 3px rgba(25,19
     <div class="card non-compliant-card">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px;margin-bottom:12px;">
         <h2 style="margin:0;color:var(--red-alert);" id="storyZeroTitle">🚫 Zero Compliance Success Stories</h2>
-        <span class="count-pill" id="storyZeroScope" style="font-size:11px;">All Districts</span>
+        <span class="count-pill" id="storyZeroScope" style="font-size:11px;">No scope selected</span>
       </div>
-      <p style="color:var(--text-soft);font-size:13px;margin-bottom:12px;">These VCs have not submitted any success story yet (no pending or approved story).</p>
+      <p style="color:var(--text-soft);font-size:13px;margin-bottom:12px;">These VCs have not submitted any success story yet (no pending or approved story). Choose a District (or All Districts), a Tehsil if needed, then click Apply Filters — nothing is loaded before that.</p>
       <div id="storyZeroFilters" style="display:none;flex-wrap:wrap;gap:10px;margin-bottom:12px;align-items:center;">
-        <select id="sn_dist" onchange="onStoryZeroDistrictChange()" style="flex:1;min-width:180px;margin-bottom:0;"></select>
-        <select id="sn_tehsil" onchange="loadStoryNonCompliant()" style="flex:1;min-width:180px;margin-bottom:0;"></select>
+        <select id="sn_dist" onchange="onZeroDistrictChange('sn')" style="flex:1;min-width:190px;margin-bottom:0;"></select>
+        <select id="sn_tehsil" style="flex:1;min-width:160px;margin-bottom:0;"></select>
         <button class="btn" style="width:auto;padding:11px 20px;margin-bottom:0;" onclick="loadStoryNonCompliant()">🔍 Apply Filters</button>
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;flex-wrap:wrap;gap:10px;">
@@ -952,7 +974,7 @@ textarea:focus{border-color:var(--green-primary);box-shadow:0 0 0 3px rgba(25,19
         <button class="btn-red" style="width:auto;padding:9px 16px;font-size:12px;" onclick="downloadStoryNonCompliantCSV()">⬇ Export CSV</button>
       </div>
       <div style="max-height:400px;overflow-y:auto;border:1px solid var(--glass-border);border-radius:10px;">
-        <table class="non-compliant-table"><thead><tr><th>District</th><th>Tehsil</th><th>Village Council</th><th>Officer</th></tr></thead><tbody id="storyZeroBody"><tr><td colspan="4" style="color:var(--text-mute)">Select filters and click Apply Filters.</td></tr></tbody></table>
+        <table class="non-compliant-table"><thead><tr><th>District</th><th>Tehsil</th><th>Village Council</th><th>Officer</th></tr></thead><tbody id="storyZeroBody"><tr><td colspan="4" style="color:var(--text-mute)">Select a District (or All Districts) and click Apply Filters.</td></tr></tbody></table>
       </div>
     </div>
   </div>
@@ -1106,7 +1128,7 @@ document.querySelectorAll('.nav-item[data-section]').forEach(item => {
     if(!loadedSections[sec]) {
       loadedSections[sec] = true;  // Mark as loaded
       if(sec === 'analytics') loadAnalytics();
-      if(sec === 'noncompliant') loadNonCompliant();
+      // Zero Compliance panels (images / videos / stories) never auto-load: the admin picks a scope and presses Apply
       if(sec === 'storage') { loadCloudinaryUsage(); loadR2Storage(); }
       if(sec === 'users') loadUsers();
     }
@@ -1241,9 +1263,14 @@ async function init() {
     bindCascade('vm', loadVideoManage);
     bindCascade('sa', loadStoryAnalytics);
     bindCascade('sm', loadStoryManage);
-    // Zero Compliance Stories: District → Tehsil only (stories are permanent, no date / VC level)
-    const snDist = document.getElementById('sn_dist');
-    if (snDist) { fillDistrictOptions(snDist, 'All Districts'); onStoryZeroDistrictChange(); }
+    // Zero Compliance panels (images / videos / stories): "Select District…" · "All Districts" · districts.
+    // Nothing is loaded until the admin presses Apply Filters.
+    ['nc', 'vnc', 'sn'].forEach(prefix => {
+      const d = document.getElementById(prefix + '_dist');
+      const t = document.getElementById(prefix + '_tehsil');
+      if (d) fillZeroDistrictOptions(d);
+      if (t) fillTehsilOptions(t, '', 'All Tehsils');
+    });
 
     // Populate VC datalist for search (used by Story Approvals)
     let vcListHtml = '';
@@ -1348,6 +1375,36 @@ function onGalleryTehsilChange() {
   const dist = document.getElementById('g_dist'), teh = document.getElementById('g_tehsil'), vc = document.getElementById('g_vc');
   fillVcOptions(vc, dist.value, teh.value, dist.value ? 'All VCs' : 'All VCs (pick a district first)');
 }
+// ---- Zero Compliance panels: explicit scope (no auto-load) ----
+// prefix 'nc' = Zero Compliance Images · 'vnc' = Zero Compliance Videos · 'sn' = Zero Compliance Stories
+function fillZeroDistrictOptions(sel) {
+  let html = '<option value="">— Select District —</option><option value="all">All Districts</option>';
+  Object.keys(hierarchy).sort().forEach(d => { html += `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`; });
+  sel.innerHTML = html;
+}
+function onZeroDistrictChange(prefix) {
+  const d = document.getElementById(prefix + '_dist');
+  const t = document.getElementById(prefix + '_tehsil');
+  if (!d || !t) return;
+  fillTehsilOptions(t, (d.value && d.value !== 'all') ? d.value : '', 'All Tehsils');
+}
+// Returns null when no scope was chosen yet (nothing must be loaded in that case)
+function zeroScopeParams(prefix) {
+  const d = document.getElementById(prefix + '_dist');
+  const t = document.getElementById(prefix + '_tehsil');
+  if (!d || d.value === '') return null;
+  const p = new URLSearchParams();
+  if (d.value !== 'all') p.set('district', d.value);
+  if (t && t.value) p.set('tehsil', t.value);
+  return p;
+}
+function zeroScopeLabel(prefix) {
+  const d = document.getElementById(prefix + '_dist');
+  const t = document.getElementById(prefix + '_tehsil');
+  if (!d || d.value === '') return 'No scope selected';
+  const base = d.value === 'all' ? 'All Districts' : d.value;
+  return (t && t.value) ? (t.value + ' · ' + base) : base;
+}
 
 // ============ ANALYTICS (images) — District → Tehsil → VC filters ============
 async function loadAnalytics() {
@@ -1435,9 +1492,10 @@ function miniVideoHtml(v, opts) {
   const idx = dashVideoRegistry.length - 1;
   const dur = (v.durationSec !== undefined && v.durationSec !== null) ? `<span class="dur">⏱ ${fmtDuration(v.durationSec)}</span>` : '';
   const del = o.onDelete ? `<button class="del" title="Delete this video" onclick="event.stopPropagation();${o.onDelete}">🗑</button>` : '';
-  return `<div class="mini-video" onclick="openDashVideoAt(${idx})">
+  const acts = o.acts ? `<div class="acts">${o.acts}</div>` : del;
+  return `<div class="mini-wrap"><div class="mini-video ${o.statusClass || ''}" onclick="openDashVideoAt(${idx})">
     ${v.thumbUrl ? `<img src="${v.thumbUrl}" alt="" loading="lazy" onerror="this.remove()">` : ''}
-    <div class="play"><span>▶</span></div>${dur}${del}</div>`;
+    <div class="play"><span>▶</span></div>${dur}${acts}</div>${o.cap ? `<div class="mini-cap" title="${escapeHtml(o.cap)}">${escapeHtml(o.cap)}</div>` : ''}</div>`;
 }
 
 // ============ CLOUDINARY STORAGE ============
@@ -1513,18 +1571,36 @@ async function loadR2Storage() {
   } catch (e) { /* silent */ }
 }
 
-// ============ NON-COMPLIANT ============
+// ============ NON-COMPLIANT (Zero Compliance Images — loads only after Apply Filters) ============
 async function loadNonCompliant() {
   const selectedDate = document.getElementById('nonCompliantDateSelect').value;
   if (!selectedDate) return;
-  const res = await fetch(`/api/stats/noncompliant?date=${selectedDate}`, { headers: { 'Authorization': 'Bearer ' + token } });
-  const data = await res.json();
-  nonCompliantData = data.villages;
-  if (selectedDate === 'overall') document.getElementById('nonCompliantTitle').innerText = `🚨 Zero Compliance Images (Overall - Last 6 Days)`;
-  else { const formattedDate = new Date(selectedDate + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' }); document.getElementById('nonCompliantTitle').innerText = `🚨 Zero Compliance Images (Date: ${formattedDate})`; }
-  document.getElementById('nonCompliantCount').innerText = `Total: ${data.count} VCs`;
-  document.getElementById('nonCompliantBadge').innerText = data.count;
-  document.getElementById('nonCompliantBody').innerHTML = data.villages.map(v => `<tr><td>${v.district}</td><td>${v.tehsil}</td><td>${v.vcName}</td><td>${v.officer}</td></tr>`).join('');
+  const scope = zeroScopeParams('nc');
+  const body = document.getElementById('nonCompliantBody');
+  if (!scope) {
+    document.getElementById('nonCompliantScope').innerText = 'No scope selected';
+    document.getElementById('nonCompliantCount').innerText = 'Select a District (or All Districts), then Apply Filters';
+    body.innerHTML = '<tr><td colspan="4" style="color:var(--text-mute)">Select a District (or All Districts) and click Apply Filters.</td></tr>';
+    nonCompliantData = [];
+    return;
+  }
+  document.getElementById('nonCompliantScope').innerText = zeroScopeLabel('nc');
+  scope.set('date', selectedDate);
+  body.innerHTML = '<tr><td colspan="4" style="color:var(--text-mute)">Loading…</td></tr>';
+  try {
+    const res = await fetch(`/api/stats/noncompliant?${scope.toString()}`, { headers: { 'Authorization': 'Bearer ' + token } });
+    const data = await res.json();
+    nonCompliantData = data.villages || [];
+    if (selectedDate === 'overall') document.getElementById('nonCompliantTitle').innerText = `🚨 Zero Compliance Images (Overall - Last 6 Days)`;
+    else { const formattedDate = new Date(selectedDate + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' }); document.getElementById('nonCompliantTitle').innerText = `🚨 Zero Compliance Images (Date: ${formattedDate})`; }
+    document.getElementById('nonCompliantCount').innerText = `Total: ${data.count} VCs`;
+    document.getElementById('nonCompliantBadge').innerText = data.count;
+    body.innerHTML = nonCompliantData.length
+      ? nonCompliantData.map(v => `<tr><td>${escapeHtml(v.district)}</td><td>${escapeHtml(v.tehsil)}</td><td>${escapeHtml(v.vcName)}</td><td>${escapeHtml(v.officer)}</td></tr>`).join('')
+      : '<tr><td colspan="4" style="color:var(--green-glow)">Every VC in this scope completed 4 pairs.</td></tr>';
+  } catch (e) {
+    body.innerHTML = '<tr><td colspan="4" style="color:var(--red-soft)">Could not load.</td></tr>';
+  }
 }
 function downloadNonCompliantCSV() {
   let csv = 'District,Tehsil,Village Council,Assigned Officer\n';
@@ -1755,7 +1831,7 @@ if (userRole === 'admin') {
 }
 
 // Lazy-load wiring for the new panels (separate listeners — existing handler untouched)
-const newPanelLoaders = { video: loadVideoPanel, story: function () { loadMyStories(); loadStoryUsage(); }, approvals: loadPendingStories, videoanalytics: loadVideoAnalytics, videomanage: loadVideoManage, videononcompliant: loadVideoNonCompliant, storyanalytics: loadStoryAnalytics, storynoncompliant: loadStoryNonCompliant, storymanage: loadStoryManage };
+const newPanelLoaders = { video: loadVideoPanel, story: function () { loadMyStories(); loadStoryUsage(); }, approvals: loadPendingStories, videoanalytics: loadVideoAnalytics, videomanage: loadVideoManage, storyanalytics: loadStoryAnalytics, storymanage: loadStoryManage };
 document.querySelectorAll('.nav-item[data-section]').forEach(item => {
   const loader = newPanelLoaders[item.dataset.section];
   if (loader) item.addEventListener('click', () => loader());
@@ -2385,13 +2461,25 @@ async function loadVideoManage() {
   }
 }
 
-// ---------- ZERO COMPLIANCE VIDEOS (ADMIN) ----------
+// ---------- ZERO COMPLIANCE VIDEOS (admin — loads only after Apply Filters) ----------
 let videoNonCompliantData = [];
 async function loadVideoNonCompliant() {
   const selectedDate = document.getElementById('videoNonCompliantDateSelect').value;
   if (!selectedDate) return;
+  const body = document.getElementById('videoNonCompliantBody');
+  const scope = zeroScopeParams('vnc');
+  if (!scope) {
+    document.getElementById('videoNonCompliantScope').innerText = 'No scope selected';
+    document.getElementById('videoNonCompliantCount').innerText = 'Select a District (or All Districts), then Apply Filters';
+    body.innerHTML = '<tr><td colspan="4" style="color:var(--text-mute)">Select a District (or All Districts) and click Apply Filters.</td></tr>';
+    videoNonCompliantData = [];
+    return;
+  }
+  document.getElementById('videoNonCompliantScope').innerText = zeroScopeLabel('vnc');
+  scope.set('date', selectedDate);
+  body.innerHTML = '<tr><td colspan="4" style="color:var(--text-mute)">Loading…</td></tr>';
   try {
-    const res = await fetch(`/api/stats/videononcompliant?date=${selectedDate}`, { headers: newAuthHeaders() });
+    const res = await fetch(`/api/stats/videononcompliant?${scope.toString()}`, { headers: newAuthHeaders() });
     const data = await res.json();
     videoNonCompliantData = data.villages || [];
     if (selectedDate === 'overall') document.getElementById('videoNonCompliantTitle').innerText = `🚨 Zero Compliance Videos (Overall - Last 6 Days)`;
@@ -2399,8 +2487,12 @@ async function loadVideoNonCompliant() {
     document.getElementById('videoNonCompliantCount').innerText = `Total: ${data.count} VCs`;
     const badge = document.getElementById('videoNonCompliantBadge');
     if (badge) { badge.innerText = data.count; badge.style.display = data.count > 0 ? 'inline-flex' : 'none'; }
-    document.getElementById('videoNonCompliantBody').innerHTML = videoNonCompliantData.map(v => `<tr><td>${v.district}</td><td>${v.tehsil}</td><td>${v.vcName}</td><td>${v.officer}</td></tr>`).join('');
-  } catch (e) { /* silent */ }
+    body.innerHTML = videoNonCompliantData.length
+      ? videoNonCompliantData.map(v => `<tr><td>${escapeHtml(v.district)}</td><td>${escapeHtml(v.tehsil)}</td><td>${escapeHtml(v.vcName)}</td><td>${escapeHtml(v.officer)}</td></tr>`).join('')
+      : '<tr><td colspan="4" style="color:var(--green-glow)">Every VC in this scope uploaded all 4 videos.</td></tr>';
+  } catch (e) {
+    body.innerHTML = '<tr><td colspan="4" style="color:var(--red-soft)">Could not load.</td></tr>';
+  }
 }
 function downloadVideoNonCompliantCSV() {
   let csv = 'District,Tehsil,Village Council,Assigned Officer\n';
@@ -2457,33 +2549,30 @@ async function loadStoryAnalytics() {
   } catch (e) { /* silent */ }
 }
 
-// ---------- ZERO COMPLIANCE SUCCESS STORIES (admin · District → Tehsil) ----------
+// ---------- ZERO COMPLIANCE SUCCESS STORIES (admin — loads only after Apply Filters) ----------
 let storyZeroData = [];
-function onStoryZeroDistrictChange() {
-  const d = document.getElementById('sn_dist').value;
-  const t = document.getElementById('sn_tehsil');
-  fillTehsilOptions(t, d, 'All Tehsils');
-  loadStoryNonCompliant();
-}
 async function loadStoryNonCompliant() {
-  const d = document.getElementById('sn_dist').value;
-  const t = document.getElementById('sn_tehsil').value;
-  const p = new URLSearchParams();
-  if (d) p.set('district', d);
-  if (t) p.set('tehsil', t);
-  const qs = p.toString();
-  document.getElementById('storyZeroScope').innerText = t ? (t + ' · all VCs') : (d ? (d + ' · all VCs') : 'All Districts');
-  document.getElementById('storyZeroBody').innerHTML = '<tr><td colspan="4" style="color:var(--text-mute)">Loading…</td></tr>';
+  const body = document.getElementById('storyZeroBody');
+  const scope = zeroScopeParams('sn');
+  if (!scope) {
+    document.getElementById('storyZeroScope').innerText = 'No scope selected';
+    document.getElementById('storyZeroCount').innerText = 'Select a District (or All Districts), then Apply Filters';
+    body.innerHTML = '<tr><td colspan="4" style="color:var(--text-mute)">Select a District (or All Districts) and click Apply Filters.</td></tr>';
+    storyZeroData = [];
+    return;
+  }
+  document.getElementById('storyZeroScope').innerText = zeroScopeLabel('sn');
+  body.innerHTML = '<tr><td colspan="4" style="color:var(--text-mute)">Loading…</td></tr>';
   try {
-    const res = await fetch('/api/stats/storynoncompliant' + (qs ? '?' + qs : ''), { headers: newAuthHeaders() });
+    const res = await fetch('/api/stats/storynoncompliant?' + scope.toString(), { headers: newAuthHeaders() });
     const data = await res.json();
     storyZeroData = data.villages || [];
     document.getElementById('storyZeroCount').innerText = `Total: ${data.count} VCs without a story · ${data.withStories} of ${data.total} VCs have one`;
-    document.getElementById('storyZeroBody').innerHTML = storyZeroData.length
+    body.innerHTML = storyZeroData.length
       ? storyZeroData.map(v => `<tr><td>${escapeHtml(v.district)}</td><td>${escapeHtml(v.tehsil)}</td><td>${escapeHtml(v.vcName)}</td><td>${escapeHtml(v.officer)}</td></tr>`).join('')
       : '<tr><td colspan="4" style="color:var(--green-glow)">Every VC in this scope has at least one story.</td></tr>';
   } catch (e) {
-    document.getElementById('storyZeroBody').innerHTML = '<tr><td colspan="4" style="color:var(--red-soft)">Could not load.</td></tr>';
+    body.innerHTML = '<tr><td colspan="4" style="color:var(--red-soft)">Could not load.</td></tr>';
   }
 }
 function downloadStoryNonCompliantCSV() {
@@ -2514,32 +2603,37 @@ async function loadStoryManage() {
     resetDashVideos();
     const groups = {};
     stories.forEach(s => { const k = String(s.vcId || s.vcName || 'vc'); if (!groups[k]) groups[k] = { vcId: s.vcId, vcName: s.vcName || '', district: s.district || '', tehsil: s.tehsil || '', items: [] }; groups[k].items.push(s); });
-    let html = `<p style="font-size:12px;color:var(--text-mute);margin-bottom:12px;">${Object.keys(groups).length} VC(s) · ${stories.length} stories · thumbnails 4 per row</p>`;
+    let html = `<p style="font-size:12px;color:var(--text-mute);margin-bottom:12px;">${Object.keys(groups).length} VC(s) · ${stories.filter(s => s.status !== 'rejected').length} active stories · thumbnails 4 per row (hover a thumbnail for ✓ approve / ✗ reject)</p>`;
     Object.values(groups).forEach(g => {
-      const open = g.items.filter(s => s.status !== 'rejected').length;
+      const open = g.items.filter(s => s.status !== 'rejected');
+      const rejected = g.items.filter(s => s.status === 'rejected');
+      const videoCount = open.reduce((n, s) => n + ((s.videos || []).length), 0);
+      // ONE block per VC with ONE row of thumbnails — same layout as Video Management (not one row per story)
       html += `<div style="border:1px solid var(--glass-border);border-radius:10px;margin-bottom:15px;padding:15px;background:rgba(0,0,0,0.2);">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
           <div><strong style="color:var(--gold-soft);">${escapeHtml(g.vcName || '—')}</strong> <span style="color:var(--text-mute);font-size:12px;">· ${escapeHtml(g.tehsil)} · ${escapeHtml(g.district)}</span></div>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <span class="count-pill">${g.items.length} stor${g.items.length === 1 ? 'y' : 'ies'} · ${open} active</span>
-            ${open ? `<button class="btn-red" style="width:auto;padding:6px 12px;font-size:12px;" onclick="rejectAllStories('${g.vcId}', ${open}, '${escapeHtml(g.vcName || 'this VC')}')">🚫 Reject all ${open} stories of this VC</button>` : ''}
+            <span class="count-pill">${open.length} active stor${open.length === 1 ? 'y' : 'ies'} · ${videoCount} video(s)</span>
+            ${open.length ? `<button class="btn-red" style="width:auto;padding:6px 12px;font-size:12px;" onclick="rejectAllStories('${g.vcId}', ${open.length}, '${escapeHtml(g.vcName || 'this VC')}')">🚫 Reject all stories of this VC</button>` : ''}
           </div>
-        </div>`;
-      g.items.forEach(s => {
-        const when = s.submittedAt ? new Date(s.submittedAt).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : '';
-        const thumbs = (Array.isArray(s.videos) ? s.videos : []).map(v => miniVideoHtml(v, { title: s.title || 'Story video' })).join('');
-        const actions = [];
-        if (s.status === 'pending') actions.push(`<button class="btn" style="width:auto;padding:7px 14px;font-size:12px;" onclick="reviewStoryFrom('${s._id}','approve','manage')">✅ Approve</button>`);
-        if (s.status === 'pending' || s.status === 'approved') actions.push(`<button class="btn btn-red" style="width:auto;padding:7px 14px;font-size:12px;" onclick="reviewStoryFrom('${s._id}','reject','manage')">❌ Reject</button>`);
-        html += `<div style="margin-top:12px;padding:10px 12px;border:1px solid var(--glass-border);border-radius:10px;background:rgba(0,0,0,0.15);">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-            <div style="min-width:0;"><strong style="color:var(--text-bright);">${escapeHtml(s.title || 'Untitled')}</strong> <span style="color:var(--text-mute);font-size:12px;">· ${when} · 👤 ${escapeHtml(s.officerName || '')}</span></div>
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">${storyStatusChip(s.status)}${actions.join('')}</div>
-          </div>
-          ${s.status === 'rejected' ? '<div style="font-size:12px;color:var(--red-soft);margin-top:6px;">Rejected — videos deleted permanently; the VC account was notified to upload another one.</div>' : ''}
-          ${thumbs ? `<div class="thumb-row" style="margin-top:10px;">${thumbs}</div>` : ''}
-        </div>`;
+        </div>
+        <div class="thumb-row">`;
+      open.forEach(s => {
+        (s.videos || []).forEach((v, vi) => {
+          const acts = [];
+          if (s.status === 'pending') acts.push(`<button class="ok" title="Approve story" onclick="event.stopPropagation();reviewStoryFrom('${s._id}','approve','manage')">✓</button>`);
+          if (s.status === 'pending' || s.status === 'approved') acts.push(`<button class="no" title="Reject (videos deleted permanently, VC notified)" onclick="event.stopPropagation();reviewStoryFrom('${s._id}','reject','manage')">✗</button>`);
+          const cap = (s.title || 'Untitled') + ((s.videos || []).length > 1 ? ` (${vi + 1}/${s.videos.length})` : '');
+          html += miniVideoHtml(v, { title: s.title || 'Story video', statusClass: s.status, cap, acts: acts.join('') });
+        });
       });
+      html += `</div>`;
+      if (rejected.length) {
+        html += `<div style="font-size:12px;color:var(--red-soft);margin-top:10px;">Rejected (videos deleted, VC notified): ${rejected.map(s => escapeHtml(s.title || 'Untitled')).join(' · ')}</div>`;
+      }
+      if (videoCount === 0) {
+        html += `<p style="font-size:12px;color:var(--text-mute);margin:0;">No video thumbnails for these stories (photo-only or rejected).</p>`;
+      }
       html += `</div>`;
     });
     listEl.innerHTML = html;

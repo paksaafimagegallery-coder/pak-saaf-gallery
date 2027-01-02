@@ -485,8 +485,11 @@ app.get('/api/stats/noncompliant', auth, async (req, res) => {
     // Find VCs that DID complete 4 pairs
     const compliantVcIds = await DateEntry.find(query).distinct('vcId');
     
-    // Find VCs that are NOT in the compliant list
-    const nonCompliantVillages = await Village.find({ _id: { $nin: compliantVcIds } }).sort({ District: 1, Tehsil: 1, 'Village Councils': 1 });
+    // Find VCs that are NOT in the compliant list — scoped to the selected District / Tehsil when given
+    const scope = {};
+    if (req.query.district && req.query.district !== 'all') scope.District = req.query.district;
+    if (req.query.tehsil) scope.Tehsil = req.query.tehsil;
+    const nonCompliantVillages = await Village.find(Object.assign({ _id: { $nin: compliantVcIds } }, scope)).sort({ District: 1, Tehsil: 1, 'Village Councils': 1 });
     
     const officers = await User.find({ vcId: { $in: nonCompliantVillages.map(v => v._id) } });
     const officerMap = {};
@@ -1346,7 +1349,10 @@ app.get('/api/stats/videononcompliant', auth, async (req, res) => {
     if (selectedDate === 'overall') query.date = { $in: getRecentPakistanDates(6) };
     else query.date = selectedDate || getPakistanDateString();
     const compliantVcIds = await VideoEntry.find(query).distinct('vcId');
-    const nonCompliantVillages = await Village.find({ _id: { $nin: compliantVcIds } }).sort({ District: 1, Tehsil: 1, 'Village Councils': 1 });
+    const scope = {};
+    if (req.query.district && req.query.district !== 'all') scope.District = req.query.district;
+    if (req.query.tehsil) scope.Tehsil = req.query.tehsil;
+    const nonCompliantVillages = await Village.find(Object.assign({ _id: { $nin: compliantVcIds } }, scope)).sort({ District: 1, Tehsil: 1, 'Village Councils': 1 });
     const officers = await User.find({ vcId: { $in: nonCompliantVillages.map(v => v._id) } });
     const officerMap = {};
     officers.forEach(o => officerMap[o.vcId] = o.username);
